@@ -1,18 +1,43 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { facilityService, doctorService } from "../services/store";
-import { apiGetFacilityById, apiGetDoctorsByFacility } from "../services/api";
+import { apiGetFacilityById, apiGetDoctorsByFacility, apiGetFacilityRatings } from "../services/api";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
 import {
   MdArrowBack, MdLocationOn, MdPhone, MdDirections,
   MdLocalHospital, MdEmergency, MdVerified, MdCalendarMonth,
-  MdStar, MdAccessTime, MdPerson,
+  MdStar, MdAccessTime,
 } from "react-icons/md";
 import { FaHospital, FaStethoscope, FaClinicMedical } from "react-icons/fa";
 import "./HospitalDetails.css";
 
 const isNet = (msg="") => ["cannot connect","failed to fetch","networkerror","load failed"].some(k=>msg.toLowerCase().includes(k));
+
+// Backend and demo data use different field names; this gives the page one shape.
+function normalizeFacility(f, ratings) {
+  if (!f) return f;
+  const services = (f.services || []).map((s) => (typeof s === "string" ? s : s?.serviceName)).filter(Boolean);
+  const status = f.operatingStatus || f.status || "OPEN";
+  const hasEmergency =
+    f.emergency === true ||
+    status === "EMERGENCY_ONLY" ||
+    services.some((s) => /emergency/i.test(s));
+  return {
+    ...f,
+    services,
+    phone: f.phone || f.contactNumber,
+    latitude: f.latitude ?? f.lat,
+    longitude: f.longitude ?? f.lng,
+    operatingStatus: status,
+    emergency: hasEmergency,
+    govtScheme: f.govtScheme ?? f.acceptsGovtScheme ?? false,
+    rating: f.rating ?? (ratings?.totalRatings > 0 ? Number(ratings.averageStars).toFixed(1) : null),
+    totalRatings: f.totalRatings ?? ratings?.totalRatings ?? 0,
+  };
+}
+
+const STATUS_LABEL = { OPEN: "Open", CLOSED: "Closed", EMERGENCY_ONLY: "Emergency only" };
 
 export default function HospitalDetails() {
   const { id } = useParams();
@@ -27,17 +52,19 @@ export default function HospitalDetails() {
     async function load() {
       setLoading(true);
       try {
-        let f, docs;
+        let f, docs, ratings = null;
         try {
           f    = await apiGetFacilityById(id);
           docs = await apiGetDoctorsByFacility(id);
+          // ratings are optional: the page must still load if they fail
+          try { ratings = await apiGetFacilityRatings(id); } catch { ratings = null; }
         } catch(e) {
           if (isNet(e.message)) {
             f    = facilityService.getById(id);
             docs = doctorService.getByFacility(id);
           } else throw e;
         }
-        setFacility(f);
+        setFacility(normalizeFacility(f, ratings));
         setDoctors(docs || []);
       } catch(e) {
         setError(e.message || "Failed to load facility.");
@@ -97,7 +124,8 @@ export default function HospitalDetails() {
               <div className="hd-hero-badges">
                 <span className="hd-badge" style={{background:tm.bg,color:tm.color}}>{tm.label}</span>
                 {f.area && <span className={`hd-badge ${f.area?.toLowerCase()==="rural"?"rural":"urban"}`}>{f.area}</span>}
-                {(f.emergency||f.operatingStatus==="EMERGENCY_ONLY") && <span className="hd-badge hd-emergency"><MdEmergency size={11}/> 24/7 Emergency</span>}
+                {f.emergency && <span className="hd-badge hd-emergency"><MdEmergency size={11}/> Emergency</span>}
+                {f.operatingStatus==="CLOSED" && <span className="hd-badge" style={{background:"#fee2e2",color:"#991b1b"}}>Closed</span>}
                 {(f.govtScheme||f.acceptsGovtScheme) && <span className="hd-badge hd-govt"><MdVerified size={11}/> Govt Scheme</span>}
               </div>
               <h1>{f.name}</h1>
@@ -113,7 +141,7 @@ export default function HospitalDetails() {
               {(f.phone||f.contactNumber)&&<a href={`tel:${f.phone||f.contactNumber}`} className="hd-action-btn hd-call"><MdPhone size={16}/>{f.phone||f.contactNumber}</a>}
               <button className="hd-action-btn hd-dir" onClick={openDirections}><MdDirections size={16}/>Get Directions</button>
               <button className="hd-action-btn hd-book" onClick={()=>navigate(`/book-appointment?facilityId=${f.id}`)}><MdCalendarMonth size={16}/>Book Appointment</button>
-              {user?.role==="HEALTH_WORKER"&&<button className="hd-action-btn hd-ref" onClick={()=>navigate(`/create-referral?toFacilityId=${f.id}`)}>Request Referral</button>}
+              {(user?.role==="HEALTH_WORKER"||user?.role==="PATIENT")&&<button className="hd-action-btn hd-ref" onClick={()=>navigate(`/referrals?toFacilityId=${f.id}`)}>Request Referral</button>}
             </div>
           </div>
 
@@ -121,12 +149,14 @@ export default function HospitalDetails() {
             {/* Info */}
             <div className="hd-card">
               <h2>Facility Information</h2>
-              <div className="hd-info-row"><span>Operating Hours</span><strong>{f.hours||f.operatingStatus||"Not specified"}</strong></div>
-              <div className="hd-info-row"><span>Status</span><strong>{f.operatingStatus||"OPEN"}</strong></div>
+              {f.hours&&<div className="hd-info-row"><span>Operating Hours</span><strong>{f.hours}</strong></div>}
+              <div className="hd-info-row"><span>Status</span><strong>{STATUS_LABEL[f.operatingStatus]||f.operatingStatus}</strong></div>
+              {f.address&&<div className="hd-info-row"><span>Address</span><strong>{f.address}</strong></div>}
+              {f.phone&&<div className="hd-info-row"><span>Contact</span><strong>{f.phone}</strong></div>}
               <div className="hd-info-row"><span>Facility Type</span><strong>{tm.label}</strong></div>
-              <div className="hd-info-row"><span>Area</span><strong>{f.area||"Not specified"}</strong></div>
-              <div className="hd-info-row"><span>Emergency</span><strong>{f.emergency?"Available":"Not available"}</strong></div>
-              <div className="hd-info-row"><span>Govt Scheme</span><strong>{(f.govtScheme||f.acceptsGovtScheme)?"Accepted":"Not applicable"}</strong></div>
+              {f.area&&<div className="hd-info-row"><span>Area</span><strong>{f.area}</strong></div>}
+              <div className="hd-info-row"><span>Emergency</span><strong>{f.operatingStatus==="EMERGENCY_ONLY"?"Emergency cases only":f.emergency?"Available":"Not available"}</strong></div>
+              <div className="hd-info-row"><span>Govt Scheme</span><strong>{f.govtScheme?"Accepted":"Not accepted"}</strong></div>
               {f.distanceKm!=null&&<div className="hd-info-row"><span>Distance</span><strong>{f.distanceKm} km</strong></div>}
             </div>
 
@@ -138,22 +168,23 @@ export default function HospitalDetails() {
                   <div className="hd-tags">{(f.departments||[]).map(d=><span key={d} className="hd-dept-tag">{d}</span>)}</div>
                 </div>
               )}
-              {(f.services||[]).length>0&&(
-                <div className="hd-card">
-                  <h2>Services</h2>
-                  <div className="hd-tags">{(f.services||[]).map(s=><span key={s} className="hd-svc-tag">{s}</span>)}</div>
-                </div>
-              )}
+              <div className="hd-card">
+                <h2>Services</h2>
+                {(f.services||[]).length>0
+                  ? <div className="hd-tags">{f.services.map(s=><span key={s} className="hd-svc-tag">{s}</span>)}</div>
+                  : <p style={{color:"#718096",fontSize:14,margin:0}}>Service details have not been added for this facility yet.</p>}
+              </div>
             </div>
           </div>
 
           {/* Doctors */}
-          {doctors.length>0&&(
+          {(
             <div className="hd-card">
               <div className="hd-section-head">
                 <h2>Doctors at this Facility</h2>
                 <button className="hd-view-all" onClick={()=>navigate("/doctor-search")}>View All Doctors</button>
               </div>
+              {doctors.length===0&&<p style={{color:"#718096",fontSize:14,margin:"4px 0 0"}}>No doctors are listed for this facility yet.</p>}
               <div className="hd-doctors-grid">
                 {doctors.map((d,i)=>(
                   <div key={d.id||i} className="hd-doctor-card">
@@ -162,10 +193,13 @@ export default function HospitalDetails() {
                       <strong>{d.name}</strong>
                       <span className="hd-doc-spec">{d.specialization}</span>
                       <span className="hd-doc-qual">{d.qualification||d.qualifications}</span>
-                      <span className="hd-doc-exp"><MdAccessTime size={12}/> {d.experienceYears||d.experience} yrs exp</span>
-                      {(d.isAvailable||d.status==="ACTIVE")&&<span className="hd-doc-avail">Available</span>}
+                      {(d.experienceYears??d.experience)!=null&&<span className="hd-doc-exp"><MdAccessTime size={12}/> {d.experienceYears??d.experience} yrs exp</span>}
+                      {(d.availableDays||d.availableTime)&&<span className="hd-doc-exp">{[d.availableDays,d.availableTime].filter(Boolean).join(" · ")}</span>}
+                      {d.isAvailable!==false&&d.status!=="INACTIVE"
+                        ?<span className="hd-doc-avail">Available</span>
+                        :<span className="hd-doc-avail" style={{background:"#fee2e2",color:"#991b1b"}}>Unavailable</span>}
                     </div>
-                    <button className="hd-book-doc" onClick={()=>navigate(`/book-appointment?facilityId=${f.id}&doctorId=${d.id}`)}>
+                    <button className="hd-book-doc" disabled={d.isAvailable===false} onClick={()=>navigate(`/book-appointment?facilityId=${f.id}&doctorId=${d.id}`)}>
                       <MdCalendarMonth size={13}/> Book
                     </button>
                   </div>

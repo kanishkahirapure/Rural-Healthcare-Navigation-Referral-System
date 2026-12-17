@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { doctorService, facilityService } from "../services/store";
-import { apiGetDoctors } from "../services/api";
+import { apiGetDoctors, apiGetFacilities } from "../services/api";
 import Navbar from "../components/Navbar";
 import "./DoctorSearch.css";
 import {
@@ -11,10 +11,6 @@ import {
 import { FaStethoscope, FaUserMd } from "react-icons/fa";
 
 const isNet = (m="") => ["cannot connect","failed to fetch","networkerror","load failed"].some(k=>m.toLowerCase().includes(k));
-
-const SPECS = ["General Medicine","Cardiology","Orthopaedics","Gynaecology","Paediatrics",
-  "Neurology","Oncology","Ophthalmology","ENT","Surgery","Nephrology","Psychiatry",
-  "Emergency Medicine","Dermatology"];
 
 const AVATAR_COLORS = ["#087ea4","#059669","#7c3aed","#d97706","#0891b2","#dc2626"];
 
@@ -26,21 +22,29 @@ export default function DoctorSearch() {
   const [error,      setError]      = useState("");
   const [filters,    setFilters]    = useState({ name: "", specialization: "", facilityId: "", availableOnly: false });
 
-  const facilities = facilityService.getAll();
+  const [facilities, setFacilities] = useState([]);
+
+  // Specialization list is built from the real doctors, so the filter always matches the data
+  const specs = [...new Set(allDoctors.map(d => d.specialization).filter(Boolean))].sort();
 
   useEffect(() => {
     async function load() {
       setLoading(true);
       try {
-        let docs;
-        try { docs = await apiGetDoctors(); }
-        catch(e) { if (isNet(e.message)) docs = doctorService.getAll(); else throw e; }
+        let docs, facs;
+        try {
+          [docs, facs] = await Promise.all([apiGetDoctors(), apiGetFacilities()]);
+        } catch(e) {
+          if (isNet(e.message)) { docs = doctorService.getAll(); facs = facilityService.getAll(); }
+          else throw e;
+        }
         setAllDoctors(docs || []);
         setResults(docs || []);
+        setFacilities(facs || []);
       } catch(e) {
         setError(e.message);
         const d = doctorService.getAll();
-        setAllDoctors(d); setResults(d);
+        setAllDoctors(d); setResults(d); setFacilities(facilityService.getAll());
       } finally { setLoading(false); }
     }
     load();
@@ -49,7 +53,7 @@ export default function DoctorSearch() {
   const applyFilters = (f, data) => {
     let r = [...data];
     if (f.name.trim()) r = r.filter(d => d.name?.toLowerCase().includes(f.name.toLowerCase()));
-    if (f.specialization) r = r.filter(d => (d.specialization||"").toLowerCase().includes(f.specialization.toLowerCase()));
+    if (f.specialization) r = r.filter(d => (d.specialization||"") === f.specialization);
     if (f.facilityId) r = r.filter(d => String(d.facilityId) === String(f.facilityId));
     if (f.availableOnly) r = r.filter(d => d.isAvailable !== false && d.status !== "INACTIVE");
     setResults(r);
@@ -99,7 +103,7 @@ export default function DoctorSearch() {
                 <FaStethoscope size={13} color="#9ab0c0"/>
                 <select value={filters.specialization} onChange={e => setF("specialization", e.target.value)}>
                   <option value="">All Specializations</option>
-                  {SPECS.map(s => <option key={s}>{s}</option>)}
+                  {specs.map(s => <option key={s}>{s}</option>)}
                 </select>
               </div>
 
@@ -177,7 +181,7 @@ export default function DoctorSearch() {
                     {(d.availableDays||d.availability) && (
                       <div className="ds-availability">
                         <MdAccessTime size={12} color="#718096"/>
-                        <span>{Array.isArray(d.availability) ? d.availability.join(", ") : (d.availableDays||d.availableTime||"")}</span>
+                        <span>{Array.isArray(d.availability) ? d.availability.join(", ") : [d.availableDays,d.availableTime].filter(Boolean).join(" · ")}</span>
                       </div>
                     )}
 

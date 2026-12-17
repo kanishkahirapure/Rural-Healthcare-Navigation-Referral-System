@@ -13,7 +13,8 @@
  * JWT is read from localStorage key "rc_jwt" and attached as Bearer token.
  */
 
-const BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+// "??" (not "||") so an empty value means "same origin" (used by the Docker/nginx setup)
+const BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
 
 // ─── JWT helpers ─────────────────────────────────────────────────────────────
 
@@ -285,6 +286,18 @@ export async function apiMarkNotificationRead(id) {
 /** PATCH /api/notifications/user/:userId/read-all */
 export async function apiMarkAllNotificationsRead(userId) {
   return request("PATCH", `/api/notifications/user/${userId}/read-all`);
+}
+
+// ─── Ratings  (core-service  →  /api/ratings/**) ────────────────────────────
+
+/** GET /api/ratings/facility/:facilityId  → { averageStars, totalRatings, ratings[] } */
+export async function apiGetFacilityRatings(facilityId) {
+  return request("GET", `/api/ratings/facility/${facilityId}`, null, false);
+}
+
+/** POST /api/ratings  Body: { facilityId, patientId, stars (1-5), comment } */
+export async function apiCreateRating({ facilityId, patientId, stars, comment = "" }) {
+  return request("POST", "/api/ratings", { facilityId, patientId, stars, comment });
 }
 
 // ─── Admin Stats  (core-service  →  /api/admin/**) ───────────────────────────

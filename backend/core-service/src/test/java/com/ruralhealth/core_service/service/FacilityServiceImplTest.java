@@ -21,6 +21,7 @@ import org.mockito.quality.Strictness;
 import com.ruralhealth.core_service.exception.ResourceNotFoundException;
 import com.ruralhealth.core_service.model.Facility;
 import com.ruralhealth.core_service.repository.FacilityRepository;
+import com.ruralhealth.core_service.repository.ServiceRepository;
 
 // Lenient because I have not seen how the real implementation looks up records (findById vs existsById).
 @ExtendWith(MockitoExtension.class)
@@ -28,6 +29,7 @@ import com.ruralhealth.core_service.repository.FacilityRepository;
 class FacilityServiceImplTest {
 
     @Mock private FacilityRepository facilityRepository;
+    @Mock private ServiceRepository serviceRepository;
 
     @InjectMocks private FacilityServiceImpl service;
 
