@@ -1,5 +1,7 @@
 package com.ruralhealth.core_service.dto;
 
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,4 +21,6 @@ public class FacilityResponse {
     private String operatingStatus;
     private String contactNumber;
     private Boolean acceptsGovtScheme;
+    // names of the services this facility offers (from the services table)
+    private List<String> services;
 }

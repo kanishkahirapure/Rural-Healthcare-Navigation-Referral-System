@@ -5,6 +5,7 @@ import com.ruralhealth.core_service.dto.FacilityResponse;
 import com.ruralhealth.core_service.exception.ResourceNotFoundException;
 import com.ruralhealth.core_service.model.Facility;
 import com.ruralhealth.core_service.repository.FacilityRepository;
+import com.ruralhealth.core_service.repository.ServiceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class FacilityServiceImpl implements FacilityService {
 
     private final FacilityRepository facilityRepository;
+    private final ServiceRepository serviceRepository;
 
     @Override
     public FacilityResponse create(FacilityRequest request) {
@@ -103,13 +105,16 @@ public class FacilityServiceImpl implements FacilityService {
         return FacilityResponse.builder()
                 .id(facility.getId())
                 .name(facility.getName())
-                .type(facility.getType().name())
+                .type(facility.getType() != null ? facility.getType().name() : null)
                 .latitude(facility.getLatitude())
                 .longitude(facility.getLongitude())
                 .address(facility.getAddress())
-                .operatingStatus(facility.getOperatingStatus().name())
+                .operatingStatus(facility.getOperatingStatus() != null ? facility.getOperatingStatus().name() : null)
                 .contactNumber(facility.getContactNumber())
                 .acceptsGovtScheme(facility.getAcceptsGovtScheme())
+                .services(serviceRepository.findByFacilityId(facility.getId()).stream()
+                        .map(s -> s.getServiceName())
+                        .collect(Collectors.toList()))
                 .build();
     }
 }

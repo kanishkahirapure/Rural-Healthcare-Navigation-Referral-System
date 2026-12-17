@@ -165,6 +165,16 @@ Every response uses one wrapper, `ApiResponse<T>`.
 
 The database is created from `database/schema.sql` and `database/seed.sql` on the first start only.
 
+## Deploy (no Docker needed on your own PC)
+
+Hosting services build the Docker images on their own servers, so your laptop does not have to run Docker.
+
+| Part | Where | Notes |
+| ---- | ----- | ----- |
+| MySQL | Aiven, Railway or TiDB Cloud (free tiers) | run `database/schema.sql` then `database/seed.sql` once |
+| user-service, core-service, ai-service, api-gateway | Render or Railway (one web service per folder in `backend/`, each has a Dockerfile) | set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (same value in user-service and core-service), `GEMINI_API_KEY`, and the service URLs for the gateway |
+| Frontend | GitHub Pages (workflow in `.github/workflows/deploy.yml`) | in the repo go to Settings, Secrets and variables, Actions, Variables and add `VITE_API_BASE_URL` = public URL of the api-gateway. Without it the site runs in demo mode with sample data |
+
 ## Run Locally (without Docker)
 
 **Prerequisites:** Java 17 or newer, Maven (or the included `mvnw`), MySQL 8, Node.js 20+.

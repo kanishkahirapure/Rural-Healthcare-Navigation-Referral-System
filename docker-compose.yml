@@ -18,6 +18,7 @@ services:
       - mysql-data:/var/lib/mysql
       # Runs only on the first start, when the data volume is empty
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     ports:
       - "3307:3306"   # 3307 on the host so it does not clash with a local MySQL on 3306
     healthcheck:
