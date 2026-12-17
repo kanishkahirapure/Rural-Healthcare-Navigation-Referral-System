@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/Rural-Healthcare-Navigation-Referral-System/',
+  base: process.env.VITE_BASE || '/',
 })
