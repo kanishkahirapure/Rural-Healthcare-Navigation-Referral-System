@@ -2,6 +2,16 @@
   min-height: 100vh;
   display: flex;
   background: #f4f8fb;
+  position: relative;
+}
+
+.register-page .auth-language-switcher {
+  color: #174267;
+}
+
+.register-page .auth-language-switcher select {
+  background: white;
+  border-color: #b6c8d6;
 }
 
 /* ── LEFT ── */

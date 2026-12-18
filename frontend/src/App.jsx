@@ -21,17 +21,20 @@ import DoctorManagement from "./Pages/DoctorManagement";
 import ReferralMonitoring from "./Pages/ReferralMonitoring";
 import MapNavigation from "./Pages/MapNavigation";
 import heroImg from "./assets/hero.jpg";
+import { useLanguage } from "./context/useLanguage";
+import LanguageSwitcher from "./components/LanguageSwitcher";
 import { FaHeartbeat, FaRobot, FaHospital, FaCheckCircle } from "react-icons/fa";
 import {
   MdEmail, MdPhone, MdLocationOn, MdLocalHospital,
   MdAutoAwesome, MdCalendarMonth, MdMedicalServices,
   MdLink, MdSchool, MdBadge, MdSecurity,
-  MdSearch, MdAssignment, MdVerified, MdAccessTime,
+  MdAssignment,
   MdArrowForward
 } from "react-icons/md";
 
 function Home() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   return (
     <div className="app">
 
@@ -41,23 +44,24 @@ function Home() {
           <div className="logo-icon">✚</div>
           <div>
             <h2>RuralCare</h2>
-            <span>Healthcare Navigation</span>
+            <span>{t("Healthcare Navigation")}</span>
           </div>
         </div>
 
         <nav>
-          <a href="#home">Home</a>
-          <a href="#services">Services</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#about">About</a>
-          <Link to="/contact">Contact</Link>
+          <a href="#home">{t("Home")}</a>
+          <a href="#services">{t("Services")}</a>
+          <a href="#how-it-works">{t("How It Works")}</a>
+          <a href="#about">{t("About")}</a>
+          <Link to="/contact">{t("Contact")}</Link>
         </nav>
 
         <div className="nav-buttons">
-          <Link to="/login" className="login-btn"> 
-          Login
+          <LanguageSwitcher />
+          <Link to="/login" className="login-btn">
+          {t("Login")}
           </Link>
-          <button className="register-btn" onClick={() => navigate("/register")}>Get Started</button>
+          <button className="register-btn" onClick={() => navigate("/register")}>{t("Get Started")}</button>
         </div>
       </header>
 
@@ -67,43 +71,42 @@ function Home() {
 
           <div className="badge">
             <FaHeartbeat size={13} color="#087e87" />
-            AI-Assisted Healthcare Navigation
+            {t("AI-Assisted Healthcare Navigation")}
           </div>
 
           <h1>
-            Right Healthcare.
+            {t("Right Healthcare.")}
             <br />
-            <span>Closer to You.</span>
+            <span>{t("Closer to You.")}</span>
           </h1>
 
           <p>
-            Find suitable healthcare facilities, discover available services,
-            and manage referrals through one simple digital platform.
+            {t("Find suitable healthcare facilities, discover available services, and manage referrals through one simple digital platform.")}
           </p>
 
           <div className="hero-buttons">
             <button className="primary-btn" onClick={() => navigate("/facilities")}>
-              Find Healthcare Facility <MdArrowForward size={17} />
+              {t("Find Healthcare Facility")} <MdArrowForward size={17} />
             </button>
             <button className="secondary-btn" onClick={() => navigate("/ai-recommendation")}>
-              <MdAutoAwesome size={16} color="#087ea4" /> AI Recommendation
+              <MdAutoAwesome size={16} color="#087ea4" /> {t("AI Recommendation")}
             </button>
           </div>
 
           <div className="trust-info">
             <div className="trust-item">
               <strong>24/7</strong>
-              <span>Information Access</span>
+              <span>{t("Information Access")}</span>
             </div>
             <div className="divider"></div>
             <div className="trust-item">
               <strong>AI</strong>
-              <span>Assisted Recommendations</span>
+              <span>{t("Assisted Recommendations")}</span>
             </div>
             <div className="divider"></div>
             <div className="trust-item">
               <strong>Digital</strong>
-              <span>Referral Tracking</span>
+              <span>{t("Referral Tracking")}</span>
             </div>
           </div>
         </div>
@@ -150,37 +153,35 @@ function Home() {
       {/* Search Section */}
       <section className="search-section">
         <div>
-          <span className="section-label">QUICK SEARCH</span>
-          <h2>What healthcare service do you need?</h2>
+          <span className="section-label">{t("QUICK SEARCH")}</span>
+          <h2>{t("What healthcare service do you need?")}</h2>
           <p>
-            Search for healthcare facilities and services based on your
-            requirements.
+            {t("Search for healthcare facilities and services based on your requirements.")}
           </p>
         </div>
 
         <div className="quick-search">
           <div className="input-group">
             <span>🔍</span>
-            <input placeholder="Service, specialist or facility..." />
+            <input placeholder={t("Service, specialist or facility...")} />
           </div>
 
           <div className="input-group location-input">
             <span>📍</span>
-            <input placeholder="Enter location" />
+            <input placeholder={t("Enter location")} />
           </div>
 
-          <button className="search-btn">Search</button>
+          <button className="search-btn">{t("Search")}</button>
         </div>
       </section>
 
       {/* Services */}
       <section className="services-section" id="services">
         <div className="section-heading">
-          <span className="section-label">OUR SERVICES</span>
-          <h2>Healthcare made easier</h2>
+          <span className="section-label">{t("OUR SERVICES")}</span>
+          <h2>{t("Healthcare made easier")}</h2>
           <p>
-            One platform for healthcare navigation, recommendations and
-            referral coordination.
+            {t("One platform for healthcare navigation, recommendations and referral coordination.")}
           </p>
         </div>
 
@@ -188,30 +189,30 @@ function Home() {
 
           <div className="service-card">
             <div className="service-icon blue"><MdLocalHospital size={24} color="#087ea4" /></div>
-            <h3>Find Healthcare Facilities</h3>
-            <p>Search facilities based on location, healthcare services and availability.</p>
-            <Link to="/facilities">Explore Facilities →</Link>
+            <h3>{t("Find Healthcare Facilities")}</h3>
+            <p>{t("Search facilities based on location, healthcare services and availability.")}</p>
+            <Link to="/facilities">{t("Explore Facilities")} →</Link>
           </div>
 
           <div className="service-card featured">
             <div className="service-icon teal"><MdAutoAwesome size={24} color="#079b91" /></div>
-            <h3>AI Recommendation</h3>
+            <h3>{t("AI Recommendation")}</h3>
             <p>Get AI-assisted facility recommendations based on healthcare requirements and configured facility information.</p>
             <Link to="/ai-recommendation">Get Recommendation →</Link>
           </div>
 
           <div className="service-card">
             <div className="service-icon purple"><MdAssignment size={24} color="#7c3aed" /></div>
-            <h3>Digital Referral</h3>
-            <p>Create digital referrals and track the referral status between healthcare facilities.</p>
-            <Link to="/referrals">Manage Referral →</Link>
+            <h3>{t("Digital Referral")}</h3>
+            <p>{t("Create digital referrals and track the referral status between healthcare facilities.")}</p>
+            <Link to="/referrals">{t("Manage Referral")} →</Link>
           </div>
 
           <div className="service-card">
             <div className="service-icon orange"><MdCalendarMonth size={24} color="#d97706" /></div>
-            <h3>Appointment Management</h3>
-            <p>Manage healthcare appointments and keep important information organized.</p>
-            <Link to="/appointments">Book Appointment →</Link>
+            <h3>{t("Appointment Management")}</h3>
+            <p>{t("Manage healthcare appointments and keep important information organized.")}</p>
+            <Link to="/appointments">{t("Book Appointment")} →</Link>
           </div>
 
         </div>
@@ -271,11 +272,10 @@ function Home() {
       {/* How it works */}
       <section className="workflow-section" id="how-it-works">
         <div className="section-heading">
-          <span className="section-label">HOW IT WORKS</span>
-          <h2>Simple healthcare navigation</h2>
+          <span className="section-label">{t("HOW IT WORKS")}</span>
+          <h2>{t("Simple healthcare navigation")}</h2>
           <p>
-            A structured digital workflow connecting users and healthcare
-            facilities.
+            {t("A structured digital workflow connecting users and healthcare facilities.")}
           </p>
         </div>
 
@@ -283,7 +283,7 @@ function Home() {
 
           <div className="step">
             <div className="step-number">01</div>
-            <h3>Enter Requirement</h3>
+            <h3>{t("Enter Requirement")}</h3>
             <p>
               Provide your healthcare service or facility requirement.
             </p>
@@ -293,7 +293,7 @@ function Home() {
 
           <div className="step">
             <div className="step-number">02</div>
-            <h3>Find Suitable Facility</h3>
+            <h3>{t("Find Suitable Facility")}</h3>
             <p>
               Search available facilities and receive AI-assisted
               recommendations.
@@ -304,7 +304,7 @@ function Home() {
 
           <div className="step">
             <div className="step-number">03</div>
-            <h3>Create Referral</h3>
+            <h3>{t("Create Referral")}</h3>
             <p>
               Authorized healthcare workers can create and manage digital
               referrals.
@@ -315,7 +315,7 @@ function Home() {
 
           <div className="step">
             <div className="step-number">04</div>
-            <h3>Track Status</h3>
+            <h3>{t("Track Status")}</h3>
             <p>
               Monitor referral progress from creation to completion.
             </p>
@@ -332,11 +332,11 @@ function Home() {
           </div>
 
           <div className="about-body">
-            <span className="section-label">ABOUT RURALCARE</span>
+            <span className="section-label">{t("ABOUT RURALCARE")}</span>
 
             <h2>
-              Connecting people with
-              <span> appropriate healthcare information.</span>
+              {t("Connecting people with")}
+              <span> {t("appropriate healthcare information.")}</span>
             </h2>
 
             <p>
@@ -370,10 +370,10 @@ function Home() {
 
             <div className="about-actions">
               <button className="about-primary-btn" onClick={() => navigate("/register")}>
-                Get Started →
+                {t("Get Started →")}
               </button>
               <button className="about-secondary-btn" onClick={() => navigate("/facilities")}>
-                Explore Facilities
+                {t("Explore Facilities")}
               </button>
             </div>
           </div>

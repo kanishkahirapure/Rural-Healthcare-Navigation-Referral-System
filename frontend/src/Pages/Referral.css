@@ -8,6 +8,12 @@
   background: #f4f8fb;
   color: #172033;
   font-family: Arial, sans-serif;
+  position: relative;
+}
+
+.referral-page .page-language-switcher {
+  top: 8px;
+  right: 14px;
 }
 
 /* ── Header ── */

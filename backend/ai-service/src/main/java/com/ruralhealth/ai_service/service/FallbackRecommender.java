@@ -70,7 +70,7 @@ public class FallbackRecommender {
     public RecommendationResponse recommend(RecommendationRequest request,
                                             List<FacilityDto> facilities,
                                             List<DoctorDto> doctors) {
-        String text = request.getSymptoms().toLowerCase(Locale.ROOT);
+        String text = (request.getSymptoms() + " " + safeText(request.getService())).toLowerCase(Locale.ROOT);
         boolean emergency = Boolean.TRUE.equals(request.getIsEmergency());
 
         Optional<Rule> detected = detectRule(text);
@@ -117,7 +117,8 @@ public class FallbackRecommender {
                 continue;
             }
             Double distance = distanceTo(request, facility);
-            int score = score(70, distance, highUrgency && isHospital(facility));
+            int score = score(70, distance, highUrgency && isHospital(facility),
+                    locationMatches(facility, request.getLocation()));
             items.add(RecommendationItem.builder()
                     .facilityId(facility.getId())
                     .facilityName(facility.getName())
@@ -136,11 +137,13 @@ public class FallbackRecommender {
                                                     boolean highUrgency) {
         List<FacilityDto> sorted = new ArrayList<>(facilityById.values());
         Comparator<FacilityDto> byType = Comparator.comparingInt(f -> (highUrgency && isHospital(f)) ? 0 : 1);
+        Comparator<FacilityDto> byLocation = Comparator.comparingInt(f ->
+                locationMatches(f, request.getLocation()) ? 0 : 1);
         Comparator<FacilityDto> byDistance = Comparator.comparingDouble(f -> {
             Double d = distanceTo(request, f);
             return d == null ? Double.MAX_VALUE : d;
         });
-        sorted.sort(byType.thenComparing(byDistance));
+        sorted.sort(byType.thenComparing(byLocation).thenComparing(byDistance));
 
         List<RecommendationItem> items = new ArrayList<>();
         for (FacilityDto facility : sorted) {
@@ -154,7 +157,8 @@ public class FallbackRecommender {
                     .doctorName(null)
                     .reason(String.format("No available %s doctor found; suggested as a nearby %s%s.",
                             rule.specialization(), facility.getType(), distanceText(distance)))
-                    .matchScore(score(40, distance, highUrgency && isHospital(facility)))
+                    .matchScore(score(40, distance, highUrgency && isHospital(facility),
+                            locationMatches(facility, request.getLocation())))
                     .build());
         }
         return items;
@@ -210,15 +214,29 @@ public class FallbackRecommender {
                 || "SPECIALIST_HOSPITAL".equalsIgnoreCase(facility.getType());
     }
 
+    private static boolean locationMatches(FacilityDto facility, String location) {
+        String wanted = safeText(location).toLowerCase(Locale.ROOT);
+        if (wanted.isBlank()) {
+            return false;
+        }
+        return safeText(facility.getAddress()).toLowerCase(Locale.ROOT).contains(wanted)
+                || safeText(facility.getName()).toLowerCase(Locale.ROOT).contains(wanted);
+    }
+
+    private static String safeText(String text) {
+        return text == null ? "" : text;
+    }
+
     private static Double distanceTo(RecommendationRequest request, FacilityDto facility) {
         return GeoUtils.distanceKm(request.getLatitude(), request.getLongitude(),
                 facility.getLatitude(), facility.getLongitude());
     }
 
-    private static int score(int base, Double distanceKm, boolean hospitalBonus) {
+    private static int score(int base, Double distanceKm, boolean hospitalBonus, boolean locationMatch) {
         double proximity = distanceKm == null ? 10 : Math.max(0, 25 - distanceKm / 4.0);
         double bonus = hospitalBonus ? 5 : 0;
-        return (int) Math.min(99, Math.round(base + proximity + bonus));
+        double locationBonus = locationMatch ? 15 : 0;
+        return (int) Math.min(99, Math.round(base + proximity + bonus + locationBonus));
     }
 
     private static String distanceText(Double distanceKm) {

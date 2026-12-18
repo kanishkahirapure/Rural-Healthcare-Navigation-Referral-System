@@ -29,6 +29,7 @@
 .hd-action-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;border:none;transition:opacity .15s}
 .hd-call{background:#059669;color:white}.hd-call:hover{opacity:.9}
 .hd-dir{background:#087ea4;color:white}.hd-dir:hover{opacity:.9}
+.hd-map{background:#0f766e;color:white}.hd-map:hover{opacity:.9}
 .hd-book{background:linear-gradient(135deg,#087ea4,#059669);color:white}.hd-book:hover{opacity:.9}
 .hd-ref{background:#7c3aed;color:white}.hd-ref:hover{opacity:.9}
 

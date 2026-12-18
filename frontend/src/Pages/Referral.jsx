@@ -4,11 +4,12 @@ import {
   MdAdd, MdLocalHospital, MdCalendarMonth, MdVisibility,
   MdPlayCircle, MdRadioButtonUnchecked
 } from "react-icons/md";
-import { FaHeartbeat } from "react-icons/fa";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 function Referral() {
   return (
     <div className="referral-page">
+      <LanguageSwitcher className="page-language-switcher" />
 
       {/* Header */}
       <header className="referral-header">

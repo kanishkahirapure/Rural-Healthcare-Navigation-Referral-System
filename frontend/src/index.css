@@ -54,6 +54,13 @@ body {
   margin: 0;
 }
 
+html[lang="hi"] body,
+html[lang="hi"] button,
+html[lang="hi"] input,
+html[lang="hi"] select {
+  font-family: "Nirmala UI", "Mangal", system-ui, sans-serif;
+}
+
 #root {
   width: 100%;
   max-width: none;

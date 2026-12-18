@@ -2,16 +2,19 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getUnreadCount } from "../services/liveData";
+import { useLanguage } from "../context/useLanguage";
 import { FaHeartbeat } from "react-icons/fa";
 import {
-  MdDashboard, MdLocalHospital, MdPerson, MdLogout,
+  MdDashboard, MdLocalHospital, MdLogout,
   MdAssignment, MdCalendarMonth, MdEmergency, MdNotifications,
   MdMenu, MdClose, MdGroup, MdMedicalServices, MdAdd,
   MdAdminPanelSettings, MdMonitor, MdMap,
 } from "react-icons/md";
 import "./Navbar.css";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Navbar() {
+  const { t } = useLanguage();
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -34,29 +37,29 @@ export default function Navbar() {
   };
 
   const patientLinks = [
-    { to: "/dashboard",     icon: <MdDashboard size={18} />,    label: "Dashboard" },
-    { to: "/hospital-search", icon: <MdLocalHospital size={18} />, label: "Find Hospitals" },
-    { to: "/doctor-search", icon: <MdMedicalServices size={18} />, label: "Find Doctors" },
-    { to: "/referrals",     icon: <MdAssignment size={18} />,   label: "My Referrals" },
-    { to: "/appointments",  icon: <MdCalendarMonth size={18} />, label: "Appointments" },
-    { to: "/emergency",     icon: <MdEmergency size={18} />,    label: "Emergency" },
+    { to: "/dashboard",     icon: <MdDashboard size={18} />,    label: t("Dashboard") },
+    { to: "/hospital-search", icon: <MdLocalHospital size={18} />, label: t("Find Hospitals") },
+    { to: "/doctor-search", icon: <MdMedicalServices size={18} />, label: t("Find Doctors") },
+    { to: "/referrals",     icon: <MdAssignment size={18} />,   label: t("My Referrals") },
+    { to: "/appointments",  icon: <MdCalendarMonth size={18} />, label: t("Appointments") },
+    { to: "/emergency",     icon: <MdEmergency size={18} />,    label: t("Emergency") },
     { to: "/map",           icon: <MdMap size={18} />,          label: "Map" },
   ];
 
   const workerLinks = [
-    { to: "/worker-dashboard", icon: <MdDashboard size={18} />, label: "Dashboard" },
-    { to: "/hospital-search", icon: <MdLocalHospital size={18} />, label: "Find Hospitals" },
-    { to: "/create-referral", icon: <MdAdd size={18} />, label: "Create Referral" },
-    { to: "/referrals", icon: <MdAssignment size={18} />, label: "Referrals" },
-    { to: "/emergency", icon: <MdEmergency size={18} />, label: "Emergency" },
+    { to: "/worker-dashboard", icon: <MdDashboard size={18} />, label: t("Dashboard") },
+    { to: "/hospital-search", icon: <MdLocalHospital size={18} />, label: t("Find Hospitals") },
+    { to: "/create-referral", icon: <MdAdd size={18} />, label: t("Create Referral") },
+    { to: "/referrals", icon: <MdAssignment size={18} />, label: t("Referrals") },
+    { to: "/emergency", icon: <MdEmergency size={18} />, label: t("Emergency") },
   ];
 
   const adminLinks = [
-    { to: "/admin", icon: <MdAdminPanelSettings size={18} />, label: "Dashboard" },
-    { to: "/admin/facilities", icon: <MdLocalHospital size={18} />, label: "Facilities" },
-    { to: "/admin/doctors", icon: <MdMedicalServices size={18} />, label: "Doctors" },
-    { to: "/admin/users", icon: <MdGroup size={18} />, label: "Users" },
-    { to: "/admin/referrals", icon: <MdMonitor size={18} />, label: "Referrals" },
+    { to: "/admin", icon: <MdAdminPanelSettings size={18} />, label: t("Dashboard") },
+    { to: "/admin/facilities", icon: <MdLocalHospital size={18} />, label: t("Facilities") },
+    { to: "/admin/doctors", icon: <MdMedicalServices size={18} />, label: t("Doctors") },
+    { to: "/admin/users", icon: <MdGroup size={18} />, label: t("Users") },
+    { to: "/admin/referrals", icon: <MdMonitor size={18} />, label: t("Referrals") },
   ];
 
   const links =
@@ -101,6 +104,8 @@ export default function Navbar() {
 
         {/* Right */}
         <div className="navbar-right">
+          <LanguageSwitcher />
+
           {user?.role !== "ADMIN" && (
             <Link to="/notifications" className={`notif-btn ${isActive("/notifications")}`}>
               <MdNotifications size={22} />
@@ -110,13 +115,13 @@ export default function Navbar() {
             </Link>
           )}
 
-          <Link to="/profile" className="nav-avatar" title="Profile">
+          <Link to="/profile" className="nav-avatar" title={t("Profile")}>
             <span>{initials}</span>
           </Link>
 
           <button className="nav-logout-btn" onClick={handleLogout} title="Logout">
             <MdLogout size={18} />
-            <span>Logout</span>
+            <span>{t("Logout")}</span>
           </button>
 
           {/* Hamburger */}

@@ -75,6 +75,14 @@
   flex-shrink: 0;
 }
 
+.navbar-right .language-switcher {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.navbar-right .language-switcher select {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
 /* Notification */
 .notif-btn {
   position: relative;

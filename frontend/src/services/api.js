@@ -48,7 +48,7 @@ async function request(method, path, body = null, auth = true) {
     res = await fetch(`${BASE}${path}`, options);
   } catch (networkErr) {
     // Backend not reachable
-    throw new Error("Cannot connect to server. Is the backend running?");
+    throw new Error("Cannot connect to server. Is the backend running?", { cause: networkErr });
   }
 
   let json;
@@ -311,11 +311,22 @@ export async function apiGetAdminStats() {
 
 /**
  * POST /api/ai/recommend
- * Body: { symptoms, latitude?, longitude?, isEmergency? }
+ * Body: { symptoms, age?, location?, service?, latitude?, longitude?, isEmergency? }
  * Returns backend AI recommendation (Gemini + keyword fallback)
  */
-export async function apiAiRecommend({ symptoms, latitude, longitude, isEmergency = false }) {
+export async function apiAiRecommend({
+  symptoms,
+  age,
+  location,
+  service,
+  latitude,
+  longitude,
+  isEmergency = false,
+}) {
   const body = { symptoms, isEmergency };
+  if (age != null) body.age = age;
+  if (location) body.location = location;
+  if (service) body.service = service;
   if (latitude != null) body.latitude = latitude;
   if (longitude != null) body.longitude = longitude;
   return request("POST", "/api/ai/recommend", body, false);
