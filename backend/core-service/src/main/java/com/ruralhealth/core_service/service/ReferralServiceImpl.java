@@ -75,7 +75,22 @@ public class ReferralServiceImpl implements ReferralService {
 
         referral = referralRepository.save(referral);
         log.info("Referral id {} status updated to: {}", id, status);
+        notifyPatient(referral);
         return mapToResponse(referral);
+    }
+
+    // Tell the patient when the status of their referral changes (a failure here must not undo the update)
+    private void notifyPatient(Referral referral) {
+        try {
+            boolean emergency = Boolean.TRUE.equals(referral.getIsEmergency());
+            String where = referral.getToFacility() != null ? " to " + referral.getToFacility().getName() : "";
+            String message = "Your referral #" + referral.getId() + where
+                    + " is now " + referral.getStatus().name();
+            notificationService.create(referral.getPatientId(), message,
+                    emergency ? NotificationType.EMERGENCY : NotificationType.REFERRAL);
+        } catch (Exception e) {
+            log.warn("Could not create notification for referral {}: {}", referral.getId(), e.getMessage());
+        }
     }
 
     private ReferralResponse mapToResponse(Referral referral) {

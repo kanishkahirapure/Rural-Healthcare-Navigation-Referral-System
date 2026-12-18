@@ -21,6 +21,7 @@ import org.mockito.quality.Strictness;
 
 import com.ruralhealth.core_service.dto.ReferralRequest;
 import com.ruralhealth.core_service.exception.ResourceNotFoundException;
+import com.ruralhealth.core_service.model.Facility;
 import com.ruralhealth.core_service.model.Notification.NotificationType;
 import com.ruralhealth.core_service.model.Referral;
 import com.ruralhealth.core_service.repository.FacilityRepository;
@@ -80,6 +81,12 @@ class ReferralServiceImplTest {
         referral.setId(id);
         referral.setPatientId(patientId);
         referral.setIsEmergency(emergency);
+
+        Facility toFacility = new Facility();
+        toFacility.setId(1L);
+        toFacility.setName("Test Hospital");
+        referral.setToFacility(toFacility);
+
         when(referralRepository.findById(id)).thenReturn(Optional.of(referral));
         when(referralRepository.save(any(Referral.class))).thenAnswer(inv -> inv.getArgument(0));
     }
