@@ -35,6 +35,8 @@ public class DoctorServiceImpl implements DoctorService {
                 .experienceYears(request.getExperienceYears())
                 .availableDays(request.getAvailableDays())
                 .availableTime(request.getAvailableTime())
+                .consultationFee(request.getConsultationFee())
+                .languages(request.getLanguages())
                 .isAvailable(request.getIsAvailable() != null ? request.getIsAvailable() : true)
                 .build();
 
@@ -88,6 +90,12 @@ public class DoctorServiceImpl implements DoctorService {
         doctor.setExperienceYears(request.getExperienceYears());
         doctor.setAvailableDays(request.getAvailableDays());
         doctor.setAvailableTime(request.getAvailableTime());
+        if (request.getConsultationFee() != null) {
+            doctor.setConsultationFee(request.getConsultationFee());
+        }
+        if (request.getLanguages() != null) {
+            doctor.setLanguages(request.getLanguages());
+        }
         if (request.getIsAvailable() != null) {
             doctor.setIsAvailable(request.getIsAvailable());
         }
@@ -117,6 +125,8 @@ public class DoctorServiceImpl implements DoctorService {
                 .experienceYears(doctor.getExperienceYears())
                 .availableDays(doctor.getAvailableDays())
                 .availableTime(doctor.getAvailableTime())
+                .consultationFee(doctor.getConsultationFee())
+                .languages(doctor.getLanguages())
                 .isAvailable(doctor.getIsAvailable())
                 .build();
     }

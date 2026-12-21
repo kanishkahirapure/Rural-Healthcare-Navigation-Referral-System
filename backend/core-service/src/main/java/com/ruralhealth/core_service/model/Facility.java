@@ -33,6 +33,9 @@ public class Facility {
     @Builder.Default
     private Boolean acceptsGovtScheme = false;
 
+    private String operatingHours;
+    private Integer totalBeds;
+
     public enum FacilityType {
         PHC, DISTRICT_HOSPITAL, SPECIALIST_HOSPITAL, CLINIC
     }

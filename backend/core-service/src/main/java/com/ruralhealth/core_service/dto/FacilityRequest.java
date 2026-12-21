@@ -23,4 +23,6 @@ public class FacilityRequest {
     private String operatingStatus;
     private String contactNumber;
     private Boolean acceptsGovtScheme;
+    private String operatingHours;
+    private Integer totalBeds;
 }

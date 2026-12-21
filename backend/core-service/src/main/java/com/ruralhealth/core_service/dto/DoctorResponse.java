@@ -19,5 +19,7 @@ public class DoctorResponse {
     private Integer experienceYears;
     private String availableDays;
     private String availableTime;
+    private Integer consultationFee;
+    private String languages;
     private Boolean isAvailable;
 }

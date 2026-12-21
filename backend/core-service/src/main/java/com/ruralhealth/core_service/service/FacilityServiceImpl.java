@@ -34,6 +34,8 @@ public class FacilityServiceImpl implements FacilityService {
                         : Facility.OperatingStatus.OPEN)
                 .contactNumber(request.getContactNumber())
                 .acceptsGovtScheme(request.getAcceptsGovtScheme() != null ? request.getAcceptsGovtScheme() : false)
+                .operatingHours(request.getOperatingHours())
+                .totalBeds(request.getTotalBeds())
                 .build();
 
         facility = facilityRepository.save(facility);
@@ -86,6 +88,12 @@ public class FacilityServiceImpl implements FacilityService {
         if (request.getAcceptsGovtScheme() != null) {
             facility.setAcceptsGovtScheme(request.getAcceptsGovtScheme());
         }
+        if (request.getOperatingHours() != null) {
+            facility.setOperatingHours(request.getOperatingHours());
+        }
+        if (request.getTotalBeds() != null) {
+            facility.setTotalBeds(request.getTotalBeds());
+        }
 
         facility = facilityRepository.save(facility);
         log.info("Facility updated: {}", facility.getName());
@@ -112,6 +120,8 @@ public class FacilityServiceImpl implements FacilityService {
                 .operatingStatus(facility.getOperatingStatus() != null ? facility.getOperatingStatus().name() : null)
                 .contactNumber(facility.getContactNumber())
                 .acceptsGovtScheme(facility.getAcceptsGovtScheme())
+                .operatingHours(facility.getOperatingHours())
+                .totalBeds(facility.getTotalBeds())
                 .services(serviceRepository.findByFacilityId(facility.getId()).stream()
                         .map(s -> s.getServiceName())
                         .collect(Collectors.toList()))

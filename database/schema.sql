@@ -34,7 +34,9 @@ CREATE TABLE facilities (
     address VARCHAR(255),
     operating_status ENUM('OPEN', 'CLOSED', 'EMERGENCY_ONLY') DEFAULT 'OPEN',
     contact_number VARCHAR(15),
-    accepts_govt_scheme BOOLEAN DEFAULT FALSE
+    accepts_govt_scheme BOOLEAN DEFAULT FALSE,
+    operating_hours VARCHAR(60),
+    total_beds INT
 );
 
 CREATE TABLE services (
@@ -54,6 +56,8 @@ CREATE TABLE doctors (
     experience_years INT,
     available_days VARCHAR(100),
     available_time VARCHAR(50),
+    consultation_fee INT,
+    languages VARCHAR(100),
     is_available BOOLEAN DEFAULT TRUE,
     FOREIGN KEY (facility_id) REFERENCES facilities(id) ON DELETE CASCADE
 );

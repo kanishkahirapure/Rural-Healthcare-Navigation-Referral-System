@@ -21,6 +21,8 @@ public class FacilityResponse {
     private String operatingStatus;
     private String contactNumber;
     private Boolean acceptsGovtScheme;
+    private String operatingHours;
+    private Integer totalBeds;
     // names of the services this facility offers (from the services table)
     private List<String> services;
 }

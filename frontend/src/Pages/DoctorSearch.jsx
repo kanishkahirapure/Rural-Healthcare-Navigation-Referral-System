@@ -170,7 +170,7 @@ export default function DoctorSearch() {
 
                     <div className="ds-meta">
                       <span><MdPerson size={13}/> {d.experienceYears||d.experience||"—"} yrs exp</span>
-                      {(d.fee||d.consultationFee) && <span>₹{d.fee||d.consultationFee}</span>}
+                      {(d.consultationFee??d.fee)!=null && <span>{(d.consultationFee??d.fee)===0 ? "Free" : "₹"+(d.consultationFee??d.fee)}</span>}
                     </div>
 
                     <div className="ds-hospital">
@@ -187,7 +187,8 @@ export default function DoctorSearch() {
 
                     {(d.languages) && (
                       <div className="ds-langs">
-                        {(d.languages||[]).map(l => <span key={l} className="ds-lang-tag">{l}</span>)}
+                        {(Array.isArray(d.languages) ? d.languages : String(d.languages).split(",").map(x => x.trim()).filter(Boolean))
+                          .map(l => <span key={l} className="ds-lang-tag">{l}</span>)}
                       </div>
                     )}
 

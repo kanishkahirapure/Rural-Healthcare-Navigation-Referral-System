@@ -25,6 +25,8 @@ public class Doctor {
     private Integer experienceYears;
     private String availableDays;
     private String availableTime;
+    private Integer consultationFee;
+    private String languages;
 
     @Builder.Default
     private Boolean isAvailable = true;

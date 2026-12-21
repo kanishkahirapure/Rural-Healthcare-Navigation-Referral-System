@@ -32,6 +32,7 @@ function normalizeFacility(f, ratings) {
     operatingStatus: status,
     emergency: hasEmergency,
     govtScheme: f.govtScheme ?? f.acceptsGovtScheme ?? false,
+    hours: f.hours || f.operatingHours,
     rating: f.rating ?? (ratings?.totalRatings > 0 ? Number(ratings.averageStars).toFixed(1) : null),
     totalRatings: f.totalRatings ?? ratings?.totalRatings ?? 0,
   };
@@ -150,6 +151,7 @@ export default function HospitalDetails() {
             <div className="hd-card">
               <h2>Facility Information</h2>
               {f.hours&&<div className="hd-info-row"><span>Operating Hours</span><strong>{f.hours}</strong></div>}
+              {f.totalBeds!=null&&f.totalBeds>0&&<div className="hd-info-row"><span>Total Beds</span><strong>{f.totalBeds}</strong></div>}
               <div className="hd-info-row"><span>Status</span><strong>{STATUS_LABEL[f.operatingStatus]||f.operatingStatus}</strong></div>
               {f.address&&<div className="hd-info-row"><span>Address</span><strong>{f.address}</strong></div>}
               {f.phone&&<div className="hd-info-row"><span>Contact</span><strong>{f.phone}</strong></div>}
@@ -195,6 +197,8 @@ export default function HospitalDetails() {
                       <span className="hd-doc-qual">{d.qualification||d.qualifications}</span>
                       {(d.experienceYears??d.experience)!=null&&<span className="hd-doc-exp"><MdAccessTime size={12}/> {d.experienceYears??d.experience} yrs exp</span>}
                       {(d.availableDays||d.availableTime)&&<span className="hd-doc-exp">{[d.availableDays,d.availableTime].filter(Boolean).join(" · ")}</span>}
+                      {(d.consultationFee??d.fee)!=null&&<span className="hd-doc-exp">Fee: {(d.consultationFee??d.fee)===0?"Free":"₹"+(d.consultationFee??d.fee)}</span>}
+                      {d.languages&&<span className="hd-doc-exp">Speaks: {Array.isArray(d.languages)?d.languages.join(", "):d.languages}</span>}
                       {d.isAvailable!==false&&d.status!=="INACTIVE"
                         ?<span className="hd-doc-avail">Available</span>
                         :<span className="hd-doc-avail" style={{background:"#fee2e2",color:"#991b1b"}}>Unavailable</span>}

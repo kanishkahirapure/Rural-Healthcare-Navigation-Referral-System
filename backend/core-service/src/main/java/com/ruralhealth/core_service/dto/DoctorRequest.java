@@ -20,5 +20,7 @@ public class DoctorRequest {
     private Integer experienceYears;
     private String availableDays;
     private String availableTime;
+    private Integer consultationFee;
+    private String languages;
     private Boolean isAvailable;
 }
