@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiLogin } from "../services/api";
-import { authService } from "../services/store";
+import { useLanguage } from "../context/useLanguage";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import "./Login.css";
 import { MdEmail, MdLock, MdArrowForward, MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { FaHeartbeat } from "react-icons/fa";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { login: mockLogin, setUserDirectly } = useAuth();
 
   const [form, setForm]     = useState({ email: "", password: "" });
@@ -19,9 +21,9 @@ export default function Login() {
 
   const validate = () => {
     const e = {};
-    if (!form.email.trim())                         e.email    = "Email is required.";
-    else if (!/\S+@\S+\.\S+/.test(form.email))      e.email    = "Enter a valid email.";
-    if (!form.password)                             e.password = "Password is required.";
+    if (!form.email.trim())                         e.email    = t("Email is required.");
+    else if (!/\S+@\S+\.\S+/.test(form.email))      e.email    = t("Enter a valid email.");
+    if (!form.password)                             e.password = t("Password is required.");
     return e;
   };
 
@@ -58,10 +60,10 @@ export default function Login() {
       if (isNetworkErr(err.message)) {
         // ── Backend offline → use demo localStorage auth ──────────────────
         const res = mockLogin(form.email, form.password);
-        if (!res.success) { setApiErr(res.message); setLoading(false); return; }
+        if (!res.success) { setApiErr(t(res.message)); setLoading(false); return; }
         goTo(res.user.role);
       } else {
-        setApiErr(err.message || "Login failed. Please try again.");
+        setApiErr(t(err.message || "Login failed. Please try again."));
         setLoading(false);
       }
     }
@@ -75,22 +77,23 @@ export default function Login() {
 
   return (
     <div className="login-page">
+      <LanguageSwitcher className="auth-language-switcher" />
 
       {/* Left */}
       <div className="login-left">
         <div className="login-brand">
           <div className="login-logo"><FaHeartbeat size={24} color="white" /></div>
-          <div><h2>RuralCare</h2><span>Healthcare Navigation</span></div>
+          <div><h2>RuralCare</h2><span>{t("Healthcare Navigation")}</span></div>
         </div>
 
         <div className="login-content">
-          <div className="login-badge">✨ AI-Assisted Healthcare Platform</div>
-          <h1>Healthcare access,<br /><span>made simpler.</span></h1>
-          <p>Connect with healthcare facilities, manage referrals and access smart healthcare navigation.</p>
+          <div className="login-badge">{t("✨ AI-Assisted Healthcare Platform")}</div>
+          <h1>{t("Healthcare access,")}<br /><span>{t("made simpler.")}</span></h1>
+          <p>{t("Connect with healthcare facilities, manage referrals and access smart healthcare navigation.")}</p>
           <div className="login-features">
-            <div><div className="feat-check">✓</div><p>Find suitable healthcare facilities</p></div>
-            <div><div className="feat-check">✓</div><p>AI-assisted recommendations</p></div>
-            <div><div className="feat-check">✓</div><p>Digital referral management</p></div>
+            <div><div className="feat-check">✓</div><p>{t("Find suitable healthcare facilities")}</p></div>
+            <div><div className="feat-check">✓</div><p>{t("AI-assisted recommendations")}</p></div>
+            <div><div className="feat-check">✓</div><p>{t("Digital referral management")}</p></div>
           </div>
         </div>
 
@@ -107,9 +110,9 @@ export default function Login() {
           </div>
 
           <div className="form-header">
-            <span>WELCOME BACK</span>
-            <h1>Sign in to your account</h1>
-            <p>Enter your details to continue to RuralCare.</p>
+            <span>{t("WELCOME BACK")}</span>
+            <h1>{t("Sign in to your account")}</h1>
+            <p>{t("Enter your details to continue to RuralCare.")}</p>
           </div>
 
           {apiErr && <div className="login-error">{apiErr}</div>}
@@ -117,10 +120,10 @@ export default function Login() {
           <form onSubmit={handleSubmit} noValidate>
 
             <div className="form-group">
-              <label>Email Address</label>
+              <label>{t("Email Address")}</label>
               <div className={`input-wrapper ${errors.email ? "inp-error" : ""}`}>
                 <MdEmail size={18} className="inp-icon" />
-                <input type="email" placeholder="Enter your email address"
+                <input type="email" placeholder={t("Enter your email address")}
                   value={form.email} onChange={e => set("email", e.target.value)}
                   autoComplete="email" />
               </div>
@@ -129,12 +132,12 @@ export default function Login() {
 
             <div className="form-group">
               <div className="password-label">
-                <label>Password</label>
-                <a href="#forgot" className="forgot-link">Forgot password?</a>
+                <label>{t("Password")}</label>
+                <a href="#forgot" className="forgot-link">{t("Forgot password?")}</a>
               </div>
               <div className={`input-wrapper ${errors.password ? "inp-error" : ""}`}>
                 <MdLock size={18} className="inp-icon" />
-                <input type={showPw ? "text" : "password"} placeholder="Enter your password"
+                <input type={showPw ? "text" : "password"} placeholder={t("Enter your password")}
                   value={form.password} onChange={e => set("password", e.target.value)}
                   autoComplete="current-password" />
                 <button type="button" className="pw-toggle" onClick={() => setShowPw(v => !v)}>
@@ -146,18 +149,18 @@ export default function Login() {
 
             <button type="submit" className="login-submit" disabled={loading}>
               {loading
-                ? <><span className="btn-spinner" /> Signing in…</>
-                : <><span>Sign In</span><MdArrowForward size={18} /></>}
+                ? <><span className="btn-spinner" /> {t("Signing in…")}</>
+                : <><span>{t("Sign In")}</span><MdArrowForward size={18} /></>}
             </button>
 
           </form>
 
           <p className="register-text">
-            Don't have an account? <Link to="/register">Create Account</Link>
+            {t("Don't have an account?")} <Link to="/register">{t("Create Account")}</Link>
           </p>
 
         </div>
-        <p className="security-text"><MdLock size={13} /> Secure access • Privacy protected</p>
+        <p className="security-text"><MdLock size={13} /> {t("Secure access • Privacy protected")}</p>
       </div>
 
     </div>

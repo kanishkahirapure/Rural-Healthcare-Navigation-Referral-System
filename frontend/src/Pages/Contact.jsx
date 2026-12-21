@@ -6,6 +6,7 @@ import {
 } from "react-icons/md";
 import { FaHeartbeat } from "react-icons/fa";
 import Footer from "../components/Footer";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import "./Contact.css";
 
 export default function Contact() {
@@ -37,6 +38,7 @@ export default function Contact() {
           <Link to="/contact" className="nav-active">Contact</Link>
         </nav>
         <div className="nav-buttons">
+          <LanguageSwitcher />
           <Link to="/login" className="login-btn">Login</Link>
           <Link to="/register" className="register-btn">Get Started</Link>
         </div>

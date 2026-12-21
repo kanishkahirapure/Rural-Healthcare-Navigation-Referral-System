@@ -8,7 +8,7 @@ import "./Facilities.css";
 import {
   MdSearch, MdLocationOn, MdPhone, MdFilterAlt, MdClose,
   MdLocalHospital, MdEmergency, MdVerified, MdStar,
-  MdArrowForward, MdDirections, MdRefresh, MdTune,
+  MdArrowForward, MdDirections, MdRefresh, MdTune, MdMyLocation,
 } from "react-icons/md";
 import { FaHospital, FaClinicMedical, FaStethoscope, FaHeartbeat } from "react-icons/fa";
 
@@ -447,6 +447,13 @@ export default function Facilities() {
                         </a>
                       )}
                     </div>
+
+                    <button
+                      className="fhs-track-btn"
+                      onClick={() => navigate(`/map/${f.id}`)}
+                    >
+                      <MdMyLocation size={16} /> View on Map &amp; Track Location
+                    </button>
 
                     {/* Book Appointment */}
                     <button

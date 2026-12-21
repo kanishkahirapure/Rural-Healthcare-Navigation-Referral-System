@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiRegister } from "../services/api";
+import { useLanguage } from "../context/useLanguage";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import "./Register.css";
 import {
   MdPerson, MdPhone, MdEmail, MdLock, MdBadge,
@@ -11,6 +13,7 @@ import { FaHeartbeat } from "react-icons/fa";
 
 export default function Register() {
   const navigate = useNavigate();
+  const { setLanguage, t } = useLanguage();
   const { register: mockRegister } = useAuth();
 
   const [form, setForm] = useState({
@@ -31,16 +34,16 @@ export default function Register() {
 
   const validate = () => {
     const e = {};
-    if (!form.name.trim())                        e.name     = "Full name is required.";
-    if (!form.email.trim())                       e.email    = "Email is required.";
-    else if (!/\S+@\S+\.\S+/.test(form.email))   e.email    = "Enter a valid email.";
-    if (!form.phone.trim())                       e.phone    = "Phone number is required.";
-    else if (!/^\d{10}$/.test(form.phone))        e.phone    = "Enter a valid 10-digit number.";
-    if (!form.role)                               e.role     = "Please select a role.";
-    if (!form.password)                           e.password = "Password is required.";
-    else if (form.password.length < 6)            e.password = "Min 6 characters.";
-    if (form.password !== form.confirm)           e.confirm  = "Passwords do not match.";
-    if (!form.terms)                              e.terms    = "You must accept the terms.";
+    if (!form.name.trim())                        e.name     = t("Full name is required.");
+    if (!form.email.trim())                       e.email    = t("Email is required.");
+    else if (!/\S+@\S+\.\S+/.test(form.email))   e.email    = t("Enter a valid email.");
+    if (!form.phone.trim())                       e.phone    = t("Phone number is required.");
+    else if (!/^\d{10}$/.test(form.phone))        e.phone    = t("Enter a valid 10-digit number.");
+    if (!form.role)                               e.role     = t("Please select a role.");
+    if (!form.password)                           e.password = t("Password is required.");
+    else if (form.password.length < 6)            e.password = t("Min 6 characters.");
+    if (form.password !== form.confirm)           e.confirm  = t("Passwords do not match.");
+    if (!form.terms)                              e.terms    = t("You must accept the terms.");
     return e;
   };
 
@@ -56,6 +59,9 @@ export default function Register() {
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
+    if (form.language === "Hindi" || form.language === "English") {
+      setLanguage(form.language === "Hindi" ? "hi" : "en");
+    }
     const e = validate();
     if (Object.keys(e).length) { setErrors(e); return; }
     setErrors({}); setApiErr(""); setLoading(true);
@@ -84,7 +90,7 @@ export default function Register() {
         if (!res.success) { setApiErr(res.message); return; }
         goTo(res.user.role);
       } else {
-        setApiErr(err.message || "Registration failed. Please try again.");
+        setApiErr(t(err.message || "Registration failed. Please try again."));
         setLoading(false);
       }
     }
@@ -98,9 +104,9 @@ export default function Register() {
           <div className="reg-success-icon">
             <MdCheckCircle size={60} color="#059669" />
           </div>
-          <h2>Account Created!</h2>
-          <p>Your RuralCare account has been created successfully.</p>
-          <p className="reg-redirect-note">Redirecting to login…</p>
+          <h2>{t("Account Created!")}</h2>
+          <p>{t("Your RuralCare account has been created successfully.")}</p>
+          <p className="reg-redirect-note">{t("Redirecting to login…")}</p>
         </div>
       </div>
     );
@@ -108,22 +114,23 @@ export default function Register() {
 
   return (
     <div className="register-page">
+      <LanguageSwitcher className="auth-language-switcher" />
 
       {/* Left */}
       <div className="register-left">
         <div className="register-brand">
           <div className="register-logo"><FaHeartbeat size={24} color="#087f8c" /></div>
-          <div><h2>RuralCare</h2><span>Healthcare Navigation</span></div>
+          <div><h2>RuralCare</h2><span>{t("Healthcare Navigation")}</span></div>
         </div>
 
         <div className="register-left-content">
-          <div className="register-badge">✨ AI-Assisted Healthcare Platform</div>
-          <h1>Better healthcare<br /><span>starts with access.</span></h1>
-          <p>Create your RuralCare account and access healthcare facilities, AI-assisted recommendations, appointments and digital referrals.</p>
+          <div className="register-badge">{t("✨ AI-Assisted Healthcare Platform")}</div>
+          <h1>{t("Better healthcare")}<br /><span>{t("starts with access.")}</span></h1>
+          <p>{t("Create your RuralCare account and access healthcare facilities, AI-assisted recommendations, appointments and digital referrals.")}</p>
           <div className="register-features">
-            <div><div className="reg-check">✓</div><p>Find suitable healthcare facilities</p></div>
-            <div><div className="reg-check">✓</div><p>Get AI-assisted recommendations</p></div>
-            <div><div className="reg-check">✓</div><p>Manage appointments and referrals</p></div>
+            <div><div className="reg-check">✓</div><p>{t("Find suitable healthcare facilities")}</p></div>
+            <div><div className="reg-check">✓</div><p>{t("Get AI-assisted recommendations")}</p></div>
+            <div><div className="reg-check">✓</div><p>{t("Manage appointments and referrals")}</p></div>
           </div>
         </div>
       </div>
@@ -133,8 +140,8 @@ export default function Register() {
         <div className="register-card">
 
           <div className="register-header">
-            <h1>Create Account</h1>
-            <p>Join RuralCare to access healthcare services.</p>
+            <h1>{t("Create Account")}</h1>
+            <p>{t("Join RuralCare to access healthcare services.")}</p>
           </div>
 
           {apiErr && <div className="reg-api-err">{apiErr}</div>}
@@ -143,20 +150,20 @@ export default function Register() {
 
             <div className="form-row">
               <div className="form-group">
-                <label>Full Name</label>
+                <label>{t("Full Name")}</label>
                 <div className={`reg-input-wrap ${errors.name ? "reg-inp-err" : ""}`}>
                   <MdPerson size={17} className="reg-icon" />
-                  <input type="text" placeholder="Enter your full name"
+                  <input type="text" placeholder={t("Enter your full name")}
                     value={form.name} onChange={e => setF("name", e.target.value)} />
                 </div>
                 {errors.name && <span className="reg-field-err">{errors.name}</span>}
               </div>
 
               <div className="form-group">
-                <label>Mobile Number</label>
+                <label>{t("Mobile Number")}</label>
                 <div className={`reg-input-wrap ${errors.phone ? "reg-inp-err" : ""}`}>
                   <MdPhone size={17} className="reg-icon" />
-                  <input type="tel" placeholder="10-digit mobile number"
+                  <input type="tel" placeholder={t("10-digit mobile number")}
                     value={form.phone} onChange={e => setF("phone", e.target.value)} />
                 </div>
                 {errors.phone && <span className="reg-field-err">{errors.phone}</span>}
@@ -164,10 +171,10 @@ export default function Register() {
             </div>
 
             <div className="form-group">
-              <label>Email Address</label>
+              <label>{t("Email Address")}</label>
               <div className={`reg-input-wrap ${errors.email ? "reg-inp-err" : ""}`}>
                 <MdEmail size={17} className="reg-icon" />
-                <input type="email" placeholder="Enter your email"
+                <input type="email" placeholder={t("Enter your email")}
                   value={form.email} onChange={e => setF("email", e.target.value)} />
               </div>
               {errors.email && <span className="reg-field-err">{errors.email}</span>}
@@ -175,24 +182,29 @@ export default function Register() {
 
             <div className="form-row">
               <div className="form-group">
-                <label>User Role</label>
+                <label>{t("User Role")}</label>
                 <div className={`reg-input-wrap ${errors.role ? "reg-inp-err" : ""}`}>
                   <MdBadge size={17} className="reg-icon" />
                   <select value={form.role} onChange={e => setF("role", e.target.value)}>
-                    <option value="">Select your role</option>
-                    <option value="PATIENT">Patient / User</option>
-                    <option value="HEALTH_WORKER">Healthcare Worker</option>
-                    <option value="ADMIN">Administrator</option>
+                    <option value="">{t("Select your role")}</option>
+                    <option value="PATIENT">{t("Patient / User")}</option>
+                    <option value="HEALTH_WORKER">{t("Healthcare Worker")}</option>
+                    <option value="ADMIN">{t("Administrator")}</option>
                   </select>
                 </div>
                 {errors.role && <span className="reg-field-err">{errors.role}</span>}
               </div>
 
               <div className="form-group">
-                <label>Preferred Language</label>
+                <label>{t("Preferred Language")}</label>
                 <div className="reg-input-wrap">
                   <MdPerson size={17} className="reg-icon" />
-                  <select value={form.language} onChange={e => setF("language", e.target.value)}>
+                  <select value={form.language} onChange={e => {
+                    setF("language", e.target.value);
+                    if (e.target.value === "Hindi" || e.target.value === "English") {
+                      setLanguage(e.target.value === "Hindi" ? "hi" : "en");
+                    }
+                  }}>
                     <option>Hindi</option>
                     <option>Marathi</option>
                     <option>English</option>
@@ -203,7 +215,7 @@ export default function Register() {
 
             <div className="form-row">
               <div className="form-group">
-                <label>Password</label>
+                <label>{t("Password")}</label>
                 <div className={`reg-input-wrap ${errors.password ? "reg-inp-err" : ""}`}>
                   <MdLock size={17} className="reg-icon" />
                   <input type={showPw ? "text" : "password"} placeholder="Min 6 characters"
@@ -216,10 +228,10 @@ export default function Register() {
               </div>
 
               <div className="form-group">
-                <label>Confirm Password</label>
+                <label>{t("Confirm Password")}</label>
                 <div className={`reg-input-wrap ${errors.confirm ? "reg-inp-err" : ""}`}>
                   <MdLock size={17} className="reg-icon" />
-                  <input type={showPw ? "text" : "password"} placeholder="Confirm password"
+                  <input type={showPw ? "text" : "password"} placeholder={t("Confirm password")}
                     value={form.confirm} onChange={e => setF("confirm", e.target.value)} />
                 </div>
                 {errors.confirm && <span className="reg-field-err">{errors.confirm}</span>}
@@ -229,20 +241,20 @@ export default function Register() {
             <div className="terms">
               <input type="checkbox" id="terms"
                 checked={form.terms} onChange={e => setF("terms", e.target.checked)} />
-              <label htmlFor="terms">I agree to the terms and conditions.</label>
+              <label htmlFor="terms">{t("I agree to the terms and conditions.")}</label>
             </div>
             {errors.terms && <span className="reg-field-err">{errors.terms}</span>}
 
             <button type="submit" className="create-account-btn" disabled={loading}>
               {loading
-                ? <><span className="btn-spinner" /> Creating account…</>
-                : <><span>Create Account</span><MdArrowForward size={18} /></>}
+                ? <><span className="btn-spinner" /> {t("Creating account…")}</>
+                : <><span>{t("Create Account")}</span><MdArrowForward size={18} /></>}
             </button>
 
           </form>
 
           <div className="login-link">
-            Already have an account? <Link to="/login">Sign in</Link>
+            {t("Already have an account?")} <Link to="/login">{t("Sign In")}</Link>
           </div>
 
         </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { facilityService } from "../services/store";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { apiGetFacilities } from "../services/api";
 import "./MapNavigation.css";
 import {
   MdLocationOn, MdDirections, MdLocalHospital, MdPhone,
@@ -12,25 +12,89 @@ import { FaHospital, FaStethoscope, FaClinicMedical } from "react-icons/fa";
 
 export default function MapNavigation() {
   const navigate      = useNavigate();
+  const { facilityId: routeFacilityId } = useParams();
   const [params]      = useSearchParams();
-  const initId        = params.get("facilityId") || "";
+  const selectedId    = routeFacilityId || params.get("facilityId") || "";
 
-  const allFacilities = facilityService.getAll();
-  const [selected,  setSelected]  = useState(initId ? facilityService.getById(initId) : null);
+  const [allFacilities, setAllFacilities] = useState([]);
+  const [selected,  setSelected]  = useState(null);
   const [search,    setSearch]    = useState("");
   const [userLoc,   setUserLoc]   = useState(null);
   const [locLoading,setLocLoading]= useState(false);
+  const [tracking,  setTracking]  = useState(false);
+  const [locationError, setLocationError] = useState("");
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiGetFacilities()
+      .then((facilities) => {
+        if (!Array.isArray(facilities)) {
+          throw new Error("Hospital service returned an invalid facility list.");
+        }
+        const normalized = facilities.map((facility) => ({
+          ...facility,
+          lat: facility.latitude ?? facility.lat,
+          lng: facility.longitude ?? facility.lng,
+          address: facility.address || "",
+          phone: facility.contactNumber || facility.phone || "",
+        }));
+        if (!active) return;
+        setAllFacilities(normalized);
+        setSelected(selectedId
+          ? normalized.find((facility) => String(facility.id) === String(selectedId)) || null
+          : null);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message || "Unable to load hospital locations.");
+      });
+    return () => { active = false; };
+  }, [selectedId]);
+
+  useEffect(() => {
+    if (!tracking) return undefined;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocLoading(false);
+      },
+      (error) => {
+        setLocationError(error.code === error.PERMISSION_DENIED
+          ? "Location permission was denied. Allow location access in your browser to use tracking."
+          : "Could not read your current location. Check your device location settings.");
+        setLocLoading(false);
+        setTracking(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [tracking]);
+
+  const toggleLocationTracking = () => {
+    if (!tracking && !navigator.geolocation) {
+      setLocationError("Location tracking is not supported by this browser.");
+      return;
+    }
+    if (tracking) {
+      setTracking(false);
+      setLocLoading(false);
+      return;
+    }
+    setLocationError("");
+    setLocLoading(true);
+    setTracking(true);
+  };
 
   /* filter sidebar list */
   const filtered = allFacilities.filter((f) =>
     f.name.toLowerCase().includes(search.toLowerCase()) ||
-    f.address.toLowerCase().includes(search.toLowerCase())
+    (f.address || "").toLowerCase().includes(search.toLowerCase())
   );
 
   /* open Google Maps directions */
   const openDirections = (f) => {
     if (!f) return;
-    const dest = f.lat && f.lng
+    const dest = f.lat != null && f.lng != null
       ? `${f.lat},${f.lng}`
       : encodeURIComponent(f.address);
     const origin = userLoc
@@ -45,31 +109,15 @@ export default function MapNavigation() {
   /* open in Google Maps (view only) */
   const openMap = (f) => {
     if (!f) return;
-    const q = f.lat && f.lng
+    const q = f.lat != null && f.lng != null
       ? `${f.lat},${f.lng}`
       : encodeURIComponent(f.address);
     window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, "_blank");
   };
 
-  /* geolocation */
-  const useCurrentLocation = () => {
-    if (!navigator.geolocation) { alert("Geolocation is not supported by your browser."); return; }
-    setLocLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setLocLoading(false);
-      },
-      () => {
-        alert("Could not get your location. Please allow location access.");
-        setLocLoading(false);
-      }
-    );
-  };
-
   /* haversine distance (km) */
   const calcDist = (f) => {
-    if (!userLoc || !f.lat || !f.lng) return f.distanceKm ?? null;
+    if (!userLoc || f.lat == null || f.lng == null) return f.distanceKm ?? null;
     const R = 6371;
     const dLat = ((f.lat - userLoc.lat) * Math.PI) / 180;
     const dLng = ((f.lng - userLoc.lng) * Math.PI) / 180;
@@ -111,14 +159,22 @@ export default function MapNavigation() {
             <p>Find and navigate to healthcare facilities near you.</p>
           </div>
           <button
-            className={`map-loc-btn ${locLoading ? "loading" : ""}`}
-            onClick={useCurrentLocation}
+            className={`map-loc-btn ${locLoading ? "loading" : ""} ${tracking ? "tracking" : ""}`}
+            onClick={toggleLocationTracking}
             disabled={locLoading}
           >
             <MdMyLocation size={16} />
-            {locLoading ? "Getting location…" : userLoc ? "Location set ✓" : "Use My Location"}
+            {locLoading ? "Getting location…" : tracking ? "Stop location tracking" : "Track my location"}
           </button>
         </div>
+
+        {locationError && <p className="map-location-error" role="alert">{locationError}</p>}
+        {userLoc && (
+          <p className="map-location-status" role="status">
+            Live location tracking is on. Distances update as your location changes.
+          </p>
+        )}
+        {loadError && <p className="map-location-error" role="alert">{loadError}</p>}
 
         <div className="map-layout">
 
@@ -134,7 +190,11 @@ export default function MapNavigation() {
               />
             </div>
 
-            <p className="map-sidebar-count">{filtered.length} facilities</p>
+            <p className="map-sidebar-count">{filtered.length} database facilities</p>
+
+            {selectedId && !selected && !loadError && (
+              <p className="map-selection-error">This facility is not in the database.</p>
+            )}
 
             <div className="map-facility-list">
               {filtered.map((f) => {
@@ -151,7 +211,7 @@ export default function MapNavigation() {
                     </div>
                     <div className="map-fac-text">
                       <strong>{f.name}</strong>
-                      <span><MdLocationOn size={11} /> {f.address.split(",").slice(-2).join(",").trim()}</span>
+                      <span><MdLocationOn size={11} /> {(f.address || "Address not available").split(",").slice(-2).join(",").trim()}</span>
                       <div className="map-fac-meta">
                         {f.emergency && <span className="map-tag emergency">Emergency</span>}
                         {f.area && <span className={`map-tag ${f.area.toLowerCase()}`}>{f.area}</span>}
@@ -185,7 +245,11 @@ export default function MapNavigation() {
                     loading="lazy"
                     allowFullScreen
                     referrerPolicy="no-referrer-when-downgrade"
-                    src={`https://maps.google.com/maps?q=${encodeURIComponent(selected.address)}&output=embed&z=14`}
+                    src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                      selected.lat != null && selected.lng != null
+                        ? `${selected.lat},${selected.lng}`
+                        : selected.address
+                    )}&output=embed&z=14`}
                   />
                   <div className="map-overlay-badge">
                     <MdLocationOn size={14} color="#dc2626" />
@@ -205,7 +269,7 @@ export default function MapNavigation() {
                     <div>
                       <h2>{selected.name}</h2>
                       <p className="map-info-addr">
-                        <MdLocationOn size={13} /> {selected.address}
+                      <MdLocationOn size={13} /> {selected.address || "Address not available"}
                       </p>
                       <div className="map-info-meta">
                         {selected.hours && (
@@ -255,6 +319,12 @@ export default function MapNavigation() {
                   </div>
                 </div>
               </>
+            ) : loadError ? (
+              <div className="map-placeholder">
+                <MdLocalHospital size={42} color="#d1d5db" />
+                <h3>Hospital locations unavailable</h3>
+                <p>{loadError}</p>
+              </div>
             ) : (
               /* No facility selected */
               <div className="map-placeholder">

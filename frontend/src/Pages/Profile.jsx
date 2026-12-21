@@ -2,17 +2,19 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { authService } from "../services/store";
+import { useLanguage } from "../context/useLanguage";
 import Navbar from "../components/Navbar";
 import "./Profile.css";
 import {
   MdPerson, MdEdit, MdEmail, MdPhone, MdLocationOn,
-  MdCake, MdVerified, MdBloodtype, MdMedicalServices,
-  MdWarning, MdContacts, MdSave, MdClose, MdLogout,
+  MdCake, MdVerified,
+  MdSave, MdClose, MdLogout,
   MdLock, MdCheckCircle, MdBadge,
 } from "react-icons/md";
 
 export default function Profile() {
   const { user, logout, updateProfile } = useAuth();
+  const { setLanguage } = useLanguage();
   const navigate = useNavigate();
 
   const [editMode, setEditMode] = useState(false);
@@ -52,6 +54,9 @@ export default function Profile() {
       language: form.language,
     });
     if (res.success) {
+      if (form.language === "Hindi" || form.language === "English") {
+        setLanguage(form.language === "Hindi" ? "hi" : "en");
+      }
       setSaved(true);
       setEditMode(false);
       setTimeout(() => setSaved(false), 3000);

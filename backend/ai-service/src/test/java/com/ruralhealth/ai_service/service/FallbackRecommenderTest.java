@@ -41,4 +41,23 @@ class FallbackRecommenderTest {
         assertThat(response.getRecommendations().get(0).getFacilityId()).isEqualTo(1L);
         assertThat(response.getRecommendations().get(0).getDoctorName()).isEqualTo("Dr. Rao");
     }
+
+    @Test
+    void prefersFacilitiesWhoseDatabaseAddressMatchesRequestedLocation() {
+        List<FacilityDto> facilities = List.of(
+                FacilityDto.builder().id(1L).name("Nagpur District Hospital").type("DISTRICT_HOSPITAL")
+                        .address("Civil Lines, Nagpur").operatingStatus("OPEN").build(),
+                FacilityDto.builder().id(2L).name("Wardha District Hospital").type("DISTRICT_HOSPITAL")
+                        .address("Wardha").operatingStatus("OPEN").build());
+
+        RecommendationRequest request = RecommendationRequest.builder()
+                .symptoms("general checkup")
+                .location("Nagpur")
+                .build();
+
+        RecommendationResponse response = recommender.recommend(request, facilities, List.of());
+
+        assertThat(response.getRecommendations()).isNotEmpty();
+        assertThat(response.getRecommendations().get(0).getFacilityId()).isEqualTo(1L);
+    }
 }

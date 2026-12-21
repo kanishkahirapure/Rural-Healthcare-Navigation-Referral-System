@@ -2,6 +2,20 @@
   min-height: 100vh;
   display: flex;
   background: #f5fafc;
+  position: relative;
+}
+
+.auth-language-switcher {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 20px;
+  color: #174267;
+}
+
+.auth-language-switcher select {
+  background: white;
+  border-color: #b6c8d6;
 }
 
 /* ── LEFT ── */

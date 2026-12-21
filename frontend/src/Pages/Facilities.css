@@ -478,6 +478,24 @@
 }
 .fhs-btn-secondary:hover { border-color: #087ea4; color: #087ea4; }
 
+.fhs-track-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1.5px solid #0f766e;
+  background: #f0fdfa;
+  color: #0f766e;
+  padding: 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.fhs-track-btn:hover { background: #0f766e; color: white; }
+
 .fhs-book-btn {
   width: 100%;
   border: 1.5px solid #087ea4;

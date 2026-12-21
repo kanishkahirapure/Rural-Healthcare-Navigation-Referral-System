@@ -6,7 +6,7 @@ import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
 import {
   MdArrowBack, MdLocationOn, MdPhone, MdDirections,
-  MdLocalHospital, MdEmergency, MdVerified, MdCalendarMonth,
+  MdLocalHospital, MdEmergency, MdVerified, MdCalendarMonth, MdMyLocation,
   MdStar, MdAccessTime,
 } from "react-icons/md";
 import { FaHospital, FaStethoscope, FaClinicMedical } from "react-icons/fa";
@@ -141,6 +141,7 @@ export default function HospitalDetails() {
             <div className="hd-hero-actions">
               {(f.phone||f.contactNumber)&&<a href={`tel:${f.phone||f.contactNumber}`} className="hd-action-btn hd-call"><MdPhone size={16}/>{f.phone||f.contactNumber}</a>}
               <button className="hd-action-btn hd-dir" onClick={openDirections}><MdDirections size={16}/>Get Directions</button>
+              <button className="hd-action-btn hd-map" onClick={() => navigate(`/map/${f.id}`)}><MdMyLocation size={16}/>Track Location</button>
               <button className="hd-action-btn hd-book" onClick={()=>navigate(`/book-appointment?facilityId=${f.id}`)}><MdCalendarMonth size={16}/>Book Appointment</button>
               {(user?.role==="HEALTH_WORKER"||user?.role==="PATIENT")&&<button className="hd-action-btn hd-ref" onClick={()=>navigate(`/referrals?toFacilityId=${f.id}`)}>Request Referral</button>}
             </div>
