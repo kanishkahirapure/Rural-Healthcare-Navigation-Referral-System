@@ -4,11 +4,11 @@ import "./AIRecommendation.css";
 import {
   MdAutoAwesome, MdPerson, MdLocationOn, MdMedicalServices,
   MdSmartToy, MdWarningAmber, MdLocalHospital, MdCheckCircle,
-  MdRefresh, MdPhone, MdArrowBack
+  MdRefresh, MdPhone, MdArrowBack, MdCalendarMonth
 } from "react-icons/md";
 import { FaHeartbeat } from "react-icons/fa";
 import LanguageSwitcher from "../components/LanguageSwitcher";
-import { apiAiRecommend, apiGetFacilities } from "../services/api";
+import { apiAiRecommend, apiGetFacilities, apiGetDoctors } from "../services/api";
 
 function AIRecommendation() {
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ function AIRecommendation() {
     setResult(null);
 
     try {
-      const [recommendation, facilities] = await Promise.all([
+      const [recommendation, facilities, doctors] = await Promise.all([
         apiAiRecommend({
           symptoms: form.symptoms.trim(),
           age: Number(form.age),
@@ -54,6 +54,7 @@ function AIRecommendation() {
           isEmergency: form.isEmergency,
         }),
         apiGetFacilities(),
+        apiGetDoctors().catch(() => []), // only used to pre-select the doctor when booking
       ]);
 
       if (!Array.isArray(recommendation?.recommendations) || !Array.isArray(facilities)) {
@@ -63,7 +64,11 @@ function AIRecommendation() {
       const facilityById = new Map(facilities.map((facility) => [String(facility.id), facility]));
       const databaseRecommendations = recommendation.recommendations.flatMap((item) => {
         const facility = facilityById.get(String(item.facilityId));
-        return facility ? [{ ...item, facility }] : [];
+        if (!facility) return [];
+        const doctor = (doctors || []).find(
+          (d) => String(d.facilityId) === String(facility.id) && d.name === item.doctorName
+        );
+        return [{ ...item, facility, doctor }];
       });
 
       setResult({
@@ -282,6 +287,17 @@ function AIRecommendation() {
                         {item.reason && <p className="database-reason">{item.reason}</p>}
 
                         <div className="ai-facility-actions">
+                          {facility.operatingStatus !== "CLOSED" && (
+                            <button
+                              type="button"
+                              style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#fff", borderColor: "transparent", background: "linear-gradient(90deg, #087ea4, #0ea5a4)" }}
+                              onClick={() => navigate(
+                                `/book-appointment?facilityId=${facility.id}${item.doctor ? `&doctorId=${item.doctor.id}` : ""}`
+                              )}
+                            >
+                              <MdCalendarMonth size={14} /> Book appointment
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => navigate(`/hospital/${facility.id}`)}
