@@ -58,6 +58,7 @@ export default function Facilities() {
 
   const [filters, setFilters] = useState({
     name:           passedState.requirement || "",
+    location:       passedState.location || "",
     area:           "All",        // All | Rural | Urban
     type:           "All",        // All | PHC | DISTRICT_HOSPITAL | SPECIALIST_HOSPITAL | CLINIC
     specialization: passedState.specialization || "",
@@ -104,7 +105,17 @@ export default function Facilities() {
     if (f.name.trim())
       r = r.filter((x) =>
         x.name?.toLowerCase().includes(f.name.toLowerCase()) ||
-        x.address?.toLowerCase().includes(f.name.toLowerCase())
+        x.address?.toLowerCase().includes(f.name.toLowerCase()) ||
+        (x.departments || []).some((d) => d.toLowerCase().includes(f.name.toLowerCase())) ||
+        (x.services || []).some((s) => s.toLowerCase().includes(f.name.toLowerCase()))
+      );
+    if (f.location.trim())
+      r = r.filter((x) =>
+        [x.address, x.city, x.district, x.area, typeof x.location === "string" ? x.location : ""]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(f.location.toLowerCase())
       );
     if (f.area !== "All")
       r = r.filter((x) => (x.area || "").toLowerCase() === f.area.toLowerCase());
@@ -128,7 +139,7 @@ export default function Facilities() {
   };
 
   const handleReset = () => {
-    const cleared = { name: "", area: "All", type: "All", specialization: "", emergency: false, govtScheme: false };
+    const cleared = { name: "", location: "", area: "All", type: "All", specialization: "", emergency: false, govtScheme: false };
     setFilters(cleared);
     setActiveType("All");
     applyFilters(allFacilities, cleared);
@@ -186,12 +197,28 @@ export default function Facilities() {
               <MdSearch size={20} color="#9ab0c0" />
               <input
                 type="text"
-                placeholder="Search by hospital name, location or service..."
+                aria-label="Search by facility, doctor specialty or service"
+                placeholder="Search by facility, doctor specialty or service..."
                 value={filters.name}
                 onChange={(e) => setF("name", e.target.value)}
               />
               {filters.name && (
                 <button type="button" className="fhs-clear-btn" onClick={() => setF("name", "")}>
+                  <MdClose size={16} />
+                </button>
+              )}
+            </div>
+            <div className="fhs-search-input-wrap fhs-location-search">
+              <MdLocationOn size={19} color="#9ab0c0" />
+              <input
+                type="text"
+                aria-label="Filter by location"
+                placeholder="Village, city or district..."
+                value={filters.location}
+                onChange={(e) => setF("location", e.target.value)}
+              />
+              {filters.location && (
+                <button type="button" className="fhs-clear-btn" aria-label="Clear location" onClick={() => setF("location", "")}>
                   <MdClose size={16} />
                 </button>
               )}
@@ -205,7 +232,7 @@ export default function Facilities() {
               onClick={() => setShowFilters((v) => !v)}
             >
               <MdTune size={16} /> Filters
-              {(filters.area !== "All" || filters.specialization || filters.emergency || filters.govtScheme) && (
+              {(filters.location || filters.area !== "All" || filters.specialization || filters.emergency || filters.govtScheme) && (
                 <span className="fhs-filter-dot" />
               )}
             </button>

@@ -1,5 +1,6 @@
 import "./App.css";
 import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
 import Dashboard from "./Pages/Dashboard";
@@ -20,7 +21,9 @@ import FacilityManagement from "./Pages/FacilityManagement";
 import DoctorManagement from "./Pages/DoctorManagement";
 import ReferralMonitoring from "./Pages/ReferralMonitoring";
 import MapNavigation from "./Pages/MapNavigation";
-import heroImg from "./assets/hero.jpg";
+import hospitalImg from "./assets/hospital-home.webp";
+import aiDoctorImg from "./assets/ai-doctor-home.webp";
+import humanDoctorImg from "./assets/human-doctor-home.webp";
 import { useLanguage } from "./context/useLanguage";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import { FaHeartbeat, FaRobot, FaHospital, FaCheckCircle } from "react-icons/fa";
@@ -35,6 +38,19 @@ import {
 function Home() {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const [serviceSearch, setServiceSearch] = useState("");
+  const [locationSearch, setLocationSearch] = useState("");
+
+  const handleFacilitySearch = (event) => {
+    event.preventDefault();
+    navigate("/facilities", {
+      state: {
+        requirement: serviceSearch.trim(),
+        location: locationSearch.trim(),
+      },
+    });
+  };
+
   return (
     <div className="app">
 
@@ -95,8 +111,8 @@ function Home() {
 
           <div className="trust-info">
             <div className="trust-item">
-              <strong>24/7</strong>
-              <span>{t("Information Access")}</span>
+              <strong>{t("One")}</strong>
+              <span>{t("All key services")}</span>
             </div>
             <div className="divider"></div>
             <div className="trust-item">
@@ -114,7 +130,7 @@ function Home() {
         {/* Hero Image */}
         <div className="hero-visual">
           <div className="hero-img-wrap">
-            <img src={heroImg} alt="Healthcare" className="hero-img" />
+            <img src={hospitalImg} alt="Illustration of a healthcare facility" className="hero-img" />
 
             {/* Floating cards over image */}
             <div className="floating-ai">
@@ -123,7 +139,7 @@ function Home() {
               </div>
               <div>
                 <strong>AI Assistance</strong>
-                <p>Smart facility recommendation</p>
+                <p>{t("Explore suitable facilities")}</p>
               </div>
             </div>
 
@@ -132,8 +148,8 @@ function Home() {
                 <FaCheckCircle size={18} color="#059669" />
               </div>
               <div>
-                <strong>Referral Tracked</strong>
-                <p>Status updated successfully</p>
+                <strong>{t("Digital Referrals")}</strong>
+                <p>{t("Follow referral progress")}</p>
               </div>
             </div>
 
@@ -142,8 +158,8 @@ function Home() {
                 <FaHospital size={18} color="#7c3aed" />
               </div>
               <div>
-                <strong>50+ Facilities</strong>
-                <p>Available near you</p>
+                <strong>{t("Facility Directory")}</strong>
+                <p>{t("Hospitals, clinics and more")}</p>
               </div>
             </div>
           </div>
@@ -160,29 +176,37 @@ function Home() {
           </p>
         </div>
 
-        <div className="quick-search">
+        <form className="quick-search" onSubmit={handleFacilitySearch}>
           <div className="input-group">
             <span>🔍</span>
-            <input placeholder={t("Service, specialist or facility...")} />
+            <input
+              aria-label={t("Service, specialist or facility...")}
+              placeholder={t("Service, specialist or facility...")}
+              value={serviceSearch}
+              onChange={(event) => setServiceSearch(event.target.value)}
+            />
           </div>
 
           <div className="input-group location-input">
             <span>📍</span>
-            <input placeholder={t("Enter location")} />
+            <input
+              aria-label={t("Enter location")}
+              placeholder={t("Enter location")}
+              value={locationSearch}
+              onChange={(event) => setLocationSearch(event.target.value)}
+            />
           </div>
 
-          <button className="search-btn">{t("Search")}</button>
-        </div>
+          <button type="submit" className="search-btn">{t("Search")}</button>
+        </form>
       </section>
 
       {/* Services */}
       <section className="services-section" id="services">
-        <div className="section-heading">
+        <div className="home-section-heading">
           <span className="section-label">{t("OUR SERVICES")}</span>
-          <h2>{t("Healthcare made easier")}</h2>
-          <p>
-            {t("One platform for healthcare navigation, recommendations and referral coordination.")}
-          </p>
+          <h2>{t("Explore healthcare services")}</h2>
+          <p>{t("Find facilities, get care recommendations and coordinate next steps in one place.")}</p>
         </div>
 
           <div className="service-grid">
@@ -215,12 +239,33 @@ function Home() {
             <Link to="/appointments">{t("Book Appointment")} →</Link>
           </div>
 
+          <div className="service-card">
+            <div className="service-icon blue"><MdMedicalServices size={24} color="#087ea4" /></div>
+            <h3>{t("Find Doctors")}</h3>
+            <p>{t("Explore doctors by specialty and see the facilities where care is available.")}</p>
+            <Link to="/doctor-search">{t("Explore Doctors →")}</Link>
+          </div>
+
+          <div className="service-card">
+            <div className="service-icon teal"><MdLocationOn size={24} color="#079b91" /></div>
+            <h3>{t("Maps & Directions")}</h3>
+            <p>{t("View facility locations and find directions to plan your visit.")}</p>
+            <Link to="/map">{t("Open Map →")}</Link>
+          </div>
+
+          <div className="service-card">
+            <div className="service-icon orange"><FaHeartbeat size={24} color="#d97706" /></div>
+            <h3>{t("Emergency Information")}</h3>
+            <p>{t("Quickly access the emergency information available on the platform.")}</p>
+            <Link to="/emergency">{t("View Emergency Info →")}</Link>
+          </div>
+
         </div>
       </section>
 
       {/* AI Section */}
       <section className="ai-section">
-        <div className="ai-content">
+        <div className="home-ai-content">
           <div className="ai-badge"><MdAutoAwesome size={13} /> AI-ASSISTED HEALTHCARE</div>
 
           <h2>
@@ -240,13 +285,14 @@ function Home() {
         </div>
 
         <div className="ai-panel">
+          <img src={aiDoctorImg} alt="AI healthcare assistant supporting a patient" className="ai-recommendation-art" />
           <div className="ai-panel-header">
             <div className="ai-panel-icon-wrap">
               <MdAutoAwesome size={18} color="#087ea4" />
             </div>
             <div>
               <strong>AI Healthcare Assistant</strong>
-              <small>Recommendation assistance</small>
+              <small>{t("Example recommendation preview")}</small>
             </div>
             <span className="status">●</span>
           </div>
@@ -271,12 +317,10 @@ function Home() {
 
       {/* How it works */}
       <section className="workflow-section" id="how-it-works">
-        <div className="section-heading">
+        <div className="home-section-heading">
           <span className="section-label">{t("HOW IT WORKS")}</span>
-          <h2>{t("Simple healthcare navigation")}</h2>
-          <p>
-            {t("A structured digital workflow connecting users and healthcare facilities.")}
-          </p>
+          <h2>{t("Your care journey, step by step")}</h2>
+          <p>{t("From finding care to following a referral, RuralCare helps make each step clearer.")}</p>
         </div>
 
         <div className="steps">
@@ -324,58 +368,85 @@ function Home() {
         </div>
       </section>
 
+      <section className="audience-section">
+        <div className="home-section-heading">
+          <span className="section-label">{t("FOR EVERY CARE ROLE")}</span>
+          <h2>{t("Tools for everyone involved in care")}</h2>
+          <p>{t("Patients, health workers and facility teams can find the tools they need for their part in the care journey.")}</p>
+        </div>
+        <div className="audience-grid">
+          <article className="audience-card">
+            <div className="service-icon blue"><FaHeartbeat size={23} color="#087ea4" /></div>
+            <h3>{t("For patients & families")}</h3>
+            <p>{t("Explore nearby facilities and doctors, get care recommendations, and keep appointments and referrals organized.")}</p>
+            <Link to="/register">{t("Create an account →")}</Link>
+          </article>
+          <article className="audience-card">
+            <div className="service-icon teal"><MdAssignment size={23} color="#079b91" /></div>
+            <h3>{t("For health workers")}</h3>
+            <p>{t("Find services for patients, coordinate referrals digitally, and follow their progress from your dashboard.")}</p>
+            <Link to="/login">{t("Health worker sign in →")}</Link>
+          </article>
+          <article className="audience-card">
+            <div className="service-icon purple"><MdLocalHospital size={23} color="#7c3aed" /></div>
+            <h3>{t("For facility teams")}</h3>
+            <p>{t("Manage facility and doctor information and support a more connected referral journey across care settings.")}</p>
+            <Link to="/login">{t("Team sign in →")}</Link>
+          </article>
+        </div>
+      </section>
+
       {/* About */}
       <section className="about-section" id="about">
-        <div className="about-card">
-          <div className="about-icon">
-            <FaHeartbeat size={28} color="#087ea4" />
+        <img
+          src={humanDoctorImg}
+          alt="Doctor illustration representing RuralCare's healthcare community"
+          className="about-doctor-art"
+        />
+        <div className="about-body">
+          <span className="section-label">{t("ABOUT RURALCARE")}</span>
+
+          <h2>
+            {t("Connecting people with")}
+            <span> {t("appropriate healthcare information.")}</span>
+          </h2>
+
+          <p>
+            RuralCare is designed to support rural patients, healthcare
+            workers, healthcare facilities and administrators through a
+            centralized digital platform for healthcare navigation and
+            referral management.
+          </p>
+
+          <div className="about-stats">
+            <div className="about-stat">
+              <strong>{t("One")}</strong>
+              <span>Platform Access</span>
+            </div>
+            <div className="about-stat-divider"></div>
+            <div className="about-stat">
+              <strong>AI</strong>
+              <span>Powered Recommendations</span>
+            </div>
+            <div className="about-stat-divider"></div>
+            <div className="about-stat">
+              <strong>Digital</strong>
+              <span>Referral System</span>
+            </div>
+            <div className="about-stat-divider"></div>
+            <div className="about-stat">
+              <strong>Rural</strong>
+              <span>Healthcare Focus</span>
+            </div>
           </div>
 
-          <div className="about-body">
-            <span className="section-label">{t("ABOUT RURALCARE")}</span>
-
-            <h2>
-              {t("Connecting people with")}
-              <span> {t("appropriate healthcare information.")}</span>
-            </h2>
-
-            <p>
-              RuralCare is designed to support rural patients, healthcare
-              workers, healthcare facilities and administrators through a
-              centralized digital platform for healthcare navigation and
-              referral management.
-            </p>
-
-            <div className="about-stats">
-              <div className="about-stat">
-                <strong>24/7</strong>
-                <span>Platform Access</span>
-              </div>
-              <div className="about-stat-divider"></div>
-              <div className="about-stat">
-                <strong>AI</strong>
-                <span>Powered Recommendations</span>
-              </div>
-              <div className="about-stat-divider"></div>
-              <div className="about-stat">
-                <strong>Digital</strong>
-                <span>Referral System</span>
-              </div>
-              <div className="about-stat-divider"></div>
-              <div className="about-stat">
-                <strong>Rural</strong>
-                <span>Healthcare Focus</span>
-              </div>
-            </div>
-
-            <div className="about-actions">
-              <button className="about-primary-btn" onClick={() => navigate("/register")}>
-                {t("Get Started →")}
-              </button>
-              <button className="about-secondary-btn" onClick={() => navigate("/facilities")}>
-                {t("Explore Facilities")}
-              </button>
-            </div>
+          <div className="about-actions">
+            <button className="about-primary-btn" onClick={() => navigate("/register")}>
+              {t("Get Started →")}
+            </button>
+            <button className="about-secondary-btn" onClick={() => navigate("/facilities")}>
+              {t("Explore Facilities")}
+            </button>
           </div>
         </div>
       </section>
